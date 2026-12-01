@@ -1,6 +1,12 @@
 import { BoardSize } from '../go/types';
 
-export type ProGameCategory = 'all' | 'alphago' | 'shusaku' | 'classic';
+export type ProGameCategory =
+  | 'all'
+  | 'alphago'
+  | 'alphago-2017'
+  | 'shusaku'
+  | 'classic'
+  | 'modern';
 
 export interface ProGameEntry {
   id: string;

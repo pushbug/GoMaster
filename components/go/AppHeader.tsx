@@ -14,12 +14,15 @@ import {
   PanelRightOpen,
   PlusCircle,
   Swords,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { EngineStatusBadge } from './EngineStatusBadge';
 
 interface AppHeaderProps {
   activeRoute?: '/' | '/pro-games';
   showCoordinates: boolean;
+  soundEnabled?: boolean;
   zenMode?: boolean;
   isSidebarOpen?: boolean;
   isMobileSidebarOpen?: boolean;
@@ -27,6 +30,7 @@ interface AppHeaderProps {
   onOpenNewGame?: () => void;
   onOpenHistory?: () => void;
   onToggleCoordinates: () => void;
+  onToggleSound?: () => void;
   onToggleZenMode?: () => void;
   onToggleSidebar?: () => void;
   onToggleMobileSidebar?: () => void;
@@ -35,6 +39,7 @@ interface AppHeaderProps {
 export function AppHeader({
   activeRoute = '/',
   showCoordinates,
+  soundEnabled = true,
   zenMode = false,
   isSidebarOpen = true,
   isMobileSidebarOpen = false,
@@ -42,6 +47,7 @@ export function AppHeader({
   onOpenNewGame,
   onOpenHistory,
   onToggleCoordinates,
+  onToggleSound,
   onToggleZenMode,
   onToggleSidebar,
   onToggleMobileSidebar,
@@ -203,6 +209,36 @@ export function AppHeader({
                   {showCoordinates ? 'เปิด' : 'ปิด'}
                 </span>
               </button>
+
+              {/* เสียงวางหมาก */}
+              {onToggleSound && (
+                <button
+                  type="button"
+                  data-testid="menu-item-sound"
+                  onClick={() => {
+                    onToggleSound();
+                  }}
+                  className="w-full flex items-center justify-between px-3.5 py-2 text-left hover:bg-zinc-800 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    {soundEnabled ? (
+                      <Volume2 className="w-4 h-4 shrink-0 text-zinc-400" />
+                    ) : (
+                      <VolumeX className="w-4 h-4 shrink-0 text-zinc-500" />
+                    )}
+                    <span className="font-medium">เสียงวางหมาก</span>
+                  </div>
+                  <span
+                    className={`text-[11px] px-1.5 py-0.5 rounded font-mono ${
+                      soundEnabled
+                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                        : 'bg-zinc-800 text-zinc-500'
+                    }`}
+                  >
+                    {soundEnabled ? 'เปิด' : 'ปิด'}
+                  </span>
+                </button>
+              )}
 
               {/* โหมดปกติ / โหมดเล่นเอง */}
               {onToggleZenMode && (

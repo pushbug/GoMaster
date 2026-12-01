@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { BookOpen, Trophy } from 'lucide-react';
+import { BookOpen, ChevronDown, Trophy } from 'lucide-react';
 import { extractGameSubtitle } from '@/lib/pro-games/catalog';
 import { ProGameCategory, ProGameEntry } from '@/lib/pro-games/types';
 
@@ -13,11 +13,13 @@ interface ProGameSelectorPanelProps {
   onSelectGame: (game: ProGameEntry) => void;
 }
 
-const CATEGORY_TABS: { id: ProGameCategory; label: string }[] = [
-  { id: 'all', label: 'ทั้งหมด' },
-  { id: 'alphago', label: 'AlphaGo 2016' },
-  { id: 'shusaku', label: 'Shusaku' },
+const CATEGORY_OPTIONS: { id: ProGameCategory; label: string }[] = [
+  { id: 'all', label: 'ทั้งหมด (All)' },
+  { id: 'alphago', label: 'AlphaGo vs Lee Sedol (2016)' },
+  { id: 'alphago-2017', label: 'AlphaGo Master / Ke Jie (2017)' },
+  { id: 'shusaku', label: 'Honinbo Shusaku' },
   { id: 'classic', label: '9-Dan Classics' },
+  { id: 'modern', label: 'Modern Pro & Legends' },
 ];
 
 export function ProGameSelectorPanel({
@@ -42,26 +44,25 @@ export function ProGameSelectorPanel({
         </span>
       </div>
 
-      {/* Category Filter Tabs */}
-      <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
-        {CATEGORY_TABS.map((tab) => {
-          const isActive = activeCategory === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              data-testid={`pro-game-filter-${tab.id}`}
-              onClick={() => onSelectCategory(tab.id)}
-              className={`px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
-                isActive
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-zinc-950/70 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* Category Filter Dropdown */}
+      <div className="relative">
+        <label htmlFor="pro-game-category-select" className="sr-only">
+          เลือกหมวดหมู่เกมโปร
+        </label>
+        <select
+          id="pro-game-category-select"
+          data-testid="pro-game-category-select"
+          value={activeCategory}
+          onChange={(e) => onSelectCategory(e.target.value as ProGameCategory)}
+          className="w-full appearance-none rounded-lg bg-zinc-950 border border-zinc-800 pl-2.5 pr-8 py-1.5 text-xs font-semibold text-zinc-200 focus:outline-none focus:border-amber-500/60 cursor-pointer"
+        >
+          {CATEGORY_OPTIONS.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="w-3.5 h-3.5 text-zinc-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
       </div>
 
       {/* Scrollable Game List */}

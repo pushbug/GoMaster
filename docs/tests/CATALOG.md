@@ -112,5 +112,6 @@
 | `PRO-PAGE-01` | ProGamesWorkspace renders board, selector, timeline tree, and triggers zero auto-KataGo calls | `tests/components/pro-games.test.ts` | Tier 2 |
 | `PRO-DATA-02` | Complete historical full-game Pro/AI kifu records (including 200+ move classics across categories) replay cleanly with captures, Ko, and key-move Thai comments | `tests/pro-games/catalog.test.ts` | Tier 1 |
 | `PRO-UI-02` | ProGamesWorkspace initializes full 0..N replay snapshots on mount and ProGameSelectorPanel displays move-count badge | `tests/components/pro-games.test.ts` | Tier 2 |
+| `PRO-CAT-01` | Expanded 50-game Pro/AI catalog and category dropdown (all, alphago, alphago-2017, shusaku, classic, modern) | `tests/components/pro-games.test.ts` | Tier 2 |
 
 

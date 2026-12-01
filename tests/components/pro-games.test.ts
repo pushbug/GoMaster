@@ -10,7 +10,7 @@ describe('Pro Games UI & Workspace (PRO-UI-01, PRO-PAGE-01)', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders ProGameSelectorPanel with category filter tabs, game items, and result badges (PRO-UI-01)', () => {
+  it('renders ProGameSelectorPanel with category dropdown, game items, and result badges (PRO-UI-01, PRO-CAT-01)', () => {
     const catalog = getProGamesCatalog();
     const shusakuGames = filterProGames(catalog, 'shusaku');
 
@@ -25,13 +25,17 @@ describe('Pro Games UI & Workspace (PRO-UI-01, PRO-PAGE-01)', () => {
     );
 
     expect(html).toContain('data-testid="pro-game-selector"');
-    expect(html).toContain('data-testid="pro-game-filter-all"');
-    expect(html).toContain('data-testid="pro-game-filter-alphago"');
-    expect(html).toContain('data-testid="pro-game-filter-shusaku"');
-    expect(html).toContain('data-testid="pro-game-filter-classic"');
+    expect(html).toContain('data-testid="pro-game-category-select"');
+    expect(html).toContain('value="all"');
+    expect(html).toContain('value="alphago"');
+    expect(html).toContain('value="alphago-2017"');
+    expect(html).toContain('value="shusaku"');
+    expect(html).toContain('value="classic"');
+    expect(html).toContain('value="modern"');
     expect(html).toContain(`data-testid="pro-game-item-${shusakuGames[0].id}"`);
     expect(html).toContain('data-testid="pro-game-result-badge"');
     expect(html).toContain('Honinbo Shusaku');
+    expect(catalog.length).toBeGreaterThanOrEqual(50);
   });
 
   it('renders ProGamesWorkspace with board, replay controls, selector, timeline tree, and zero auto /api/analyze calls (PRO-PAGE-01)', () => {

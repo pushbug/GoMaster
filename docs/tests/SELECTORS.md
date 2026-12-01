@@ -70,7 +70,7 @@
 | Header Pro Games Nav Link | `nav-link-pro-games` | Top header navigation link to Pro Games (/pro-games) |
 | Pro Game Selector Panel | `pro-game-selector` | Right-sidebar container for curated Pro/AI game list |
 | Pro Game Item | `pro-game-item-{id}` | Clickable Pro/AI game card in the selector list |
-| Pro Game Category Filter | `pro-game-filter-{category}` | Category filter tab button (all, alphago, shusaku, classic) |
+| Pro Game Category Filter | `pro-game-category-select` | Category filter dropdown (all, alphago, alphago-2017, shusaku, classic, modern) |
 | Pro Game Result Badge | `pro-game-result-badge` | Badge displaying game score/result (e.g. W+R, B+3.5) |
 | Pro Analyze KataGo Button | `btn-pro-analyze-katago` | On-demand button to run KataGo analysis on current position |
 | Pro Move Comment Box | `pro-move-comment-box` | Box displaying SGF commentary for the active move |

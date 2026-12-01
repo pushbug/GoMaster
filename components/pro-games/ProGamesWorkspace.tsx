@@ -24,6 +24,7 @@ export function ProGamesWorkspace() {
   const [activeCategory, setActiveCategory] = useState<ProGameCategory>('all');
   const [selectedGame, setSelectedGame] = useState<ProGameEntry>(() => catalog[0]);
   const [showCoordinates, setShowCoordinates] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>('none');
@@ -74,7 +75,7 @@ export function ProGamesWorkspace() {
     initialBaseState: initialLoaded.scenario.initialState,
     initialState: initialLoaded.scenario.finalState ?? initialLoaded.scenario.initialState,
     initialReviewStep: 0,
-    soundEnabled: true,
+    soundEnabled,
     requestAnalysis: requestBranchAnalysis,
   });
 
@@ -155,28 +156,30 @@ export function ProGamesWorkspace() {
       (currentMainStep === 0 ? selectedGame.summaryTh : 'ไม่มีคำอธิบายเพิ่มเติมในตานี้');
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 overflow-x-hidden">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-zinc-950 text-zinc-100 overflow-x-hidden">
       <AppHeader
         activeRoute="/pro-games"
         showCoordinates={showCoordinates}
+        soundEnabled={soundEnabled}
         isSidebarOpen={isSidebarOpen}
         isMobileSidebarOpen={isMobileSidebarOpen}
         isEngineMock={false}
         onToggleCoordinates={() => setShowCoordinates((prev) => !prev)}
+        onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
       />
 
       <main className="relative flex-1 min-h-0 max-w-[1700px] w-full mx-auto p-3 lg:px-6 lg:py-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Match Info Bar + Interactive GoBoard + GoControls */}
           <div
             className={`${
               isSidebarOpen ? 'lg:col-span-8' : 'lg:col-span-12'
-            } flex flex-col gap-3 min-w-0`}
+            } lg:h-full min-h-0 flex flex-col gap-2.5 min-w-0`}
           >
           {/* Active Game Metadata Banner */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="shrink-0 rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-zinc-100 truncate">
                 {selectedGame.titleTh.replace(/\s*\(\d{4}\)$/, '')}
@@ -192,17 +195,16 @@ export function ProGamesWorkspace() {
           </div>
 
           {/* Interactive Go Board */}
-          <div className="w-full flex justify-center">
-            <GoBoard
-              gameState={timeline.displayGameState}
-              onPlayMove={handlePlayBoardMove}
-              interactive={true}
-              showCoordinates={showCoordinates}
-              ownershipMap={manualAnalysis?.ownershipGrid ?? null}
-              heatmapMode={heatmapMode}
-              className="w-full aspect-square"
-            />
-          </div>
+          <GoBoard
+            gameState={timeline.displayGameState}
+            onPlayMove={handlePlayBoardMove}
+            interactive={true}
+            showCoordinates={showCoordinates}
+            soundEnabled={soundEnabled}
+            ownershipMap={manualAnalysis?.ownershipGrid ?? null}
+            heatmapMode={heatmapMode}
+            className="w-full flex-1 min-h-[200px] aspect-square"
+          />
 
             {/* Replay-only Controls */}
             <GoControls
@@ -243,7 +245,7 @@ export function ProGamesWorkspace() {
           {(isSidebarOpen || isMobileSidebarOpen) && (
             <aside
               id="game-analysis"
-              className={`lg:col-span-4 flex flex-col gap-3 min-w-0 ${
+              className={`lg:col-span-4 lg:h-full lg:overflow-y-auto min-h-0 flex flex-col gap-3 min-w-0 ${
                 isMobileSidebarOpen ? 'block' : 'hidden lg:flex'
               }`}
             >
@@ -258,7 +260,7 @@ export function ProGamesWorkspace() {
               {/* SGF Move Comment Box */}
               <section
                 data-testid="pro-move-comment-box"
-                className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 flex flex-col gap-1.5"
+                className="shrink-0 rounded-xl border border-zinc-800 bg-zinc-900 p-3 flex flex-col gap-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-200">
@@ -277,7 +279,7 @@ export function ProGamesWorkspace() {
               </section>
 
               {/* Explicit On-Demand KataGo Analysis */}
-              <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 flex flex-col gap-2">
+              <section className="shrink-0 rounded-xl border border-zinc-800 bg-zinc-900 p-3 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-200">
                     <Cpu className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -330,7 +332,7 @@ export function ProGamesWorkspace() {
 
               {/* Variation Sandbox Tree */}
               <TimelineTreePanel
-                className="h-[180px] shrink-0"
+                className="min-h-[180px] lg:flex-1"
                 mainHistory={timeline.gameState.history}
                 branches={timeline.branches}
                 activeBranchId={
