@@ -9,6 +9,7 @@
 - Configured `.agent/hooks.json` (`SessionStart`) and installed `.git/hooks/pre-commit` (`tsc --noEmit` + `skill-sync-check.sh`).
 - Recorded ADR 013 in `docs/decisions.md` and verified full suite (`verify.sh --scope all`: 35/35 files, 273/273 tests).
 - Expanded Pro Games Archive (`/pro-games`) to 50 verified SGFs with Thai move comments, replaced category tabs with a `<select>` dropdown (preserving active game on filter change), matched Play vs AI viewport-fit board + full-height `TimelineTreePanel` layout, and added stone sound toggle in `AppHeader`.
+- Fixed territory heatmap (`All | ดำ | ขาว`) in `components/pro-games/ProGamesWorkspace.tsx` by adding an abortable `useEffect` (`maxVisits: 50`) to auto-fetch `ownershipGrid` when `heatmapMode !== 'none'` without blocking the on-demand analysis button.
 
 ### Next:
 - 1. Run `.done push` to commit and push changes to `origin/main`.

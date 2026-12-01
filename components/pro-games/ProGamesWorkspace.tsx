@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Cpu, Loader2, MessageSquareText, Sparkles } from 'lucide-react';
 import { AppHeader } from '@/components/go/AppHeader';
 import { GoBoard } from '@/components/go/GoBoard';
@@ -143,6 +143,30 @@ export function ProGamesWorkspace() {
       setIsAnalyzing(false);
     }
   }, [timeline.displayGameState, buildAnalyzePayload]);
+
+  // Auto-fetch ownership grid when territory heatmap is active (abortable, fast 50 visits)
+  useEffect(() => {
+    if (heatmapMode === 'none' || manualAnalysis) return;
+
+    const controller = new AbortController();
+    fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildAnalyzePayload(timeline.displayGameState, 50)),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!controller.signal.aborted && data?.analysis) {
+          setManualAnalysis(data.analysis);
+        }
+      })
+      .catch(() => {
+        // Ignore abort errors when stepping quickly or toggling off
+      });
+
+    return () => controller.abort();
+  }, [heatmapMode, manualAnalysis, timeline.displayGameState, buildAnalyzePayload]);
 
   const currentMainStep =
     timeline.reviewStep === null ? timeline.gameState.history.length : timeline.reviewStep;
