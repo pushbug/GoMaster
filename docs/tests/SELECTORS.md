@@ -53,3 +53,25 @@
 | Coach Silent Loader | `coach-silent-loader` | Micro-loader in CoachAdviceCard header during silent background fetch |
 | Zen Mode Toggle Button | `btn-toggle-zen` | Header button to toggle unassisted Zen mode |
 | Sidebar Toggle Button | `btn-toggle-sidebar` | Header button to collapse/expand AI advice sidebar |
+| Header Menu Button | `btn-header-menu` | 3-dots more options dropdown button in header |
+| Header Menu Dropdown | `header-menu-dropdown` | Dropdown panel container holding auxiliary actions |
+| Menu Item History | `menu-item-history` | Dropdown menu item for match history & SGF |
+| Menu Item Coordinates | `menu-item-coordinates` | Dropdown menu item for board coordinates toggle |
+| Menu Item Zen Mode | `menu-item-zen` | Dropdown menu item for zen mode toggle |
+| Logo KataGo Status | `logo-katago-status` | KataGo engine status indicator located beneath header logo |
+| Timeline Tree Panel | `timeline-tree-panel` | Container for the post-game review & variation tree graph |
+| Timeline SVG Graph | `timeline-svg-graph` | Interactive SVG node graph displaying main and forked branches |
+| Timeline Tree Node | `timeline-node-{branchId}-{step}` | Clickable stone node inside the variation tree graph |
+| Active Branch Badge | `active-branch-badge` | Badge indicating current timeline (Main or Branch fork move) |
+| Return to Main Button | `btn-return-main` | One-click button to switch back to Main game timeline |
+| Branch AI Reply Button | `btn-branch-ai-reply` | On-demand button triggering KataGo to play 1 reply move in branch |
+| Clear Branches Button | `btn-clear-branches` | Button to reset all exploration branches in the session |
+| Header Play Nav Link | `nav-link-play` | Top header navigation link to Play (/) |
+| Header Pro Games Nav Link | `nav-link-pro-games` | Top header navigation link to Pro Games (/pro-games) |
+| Pro Game Selector Panel | `pro-game-selector` | Right-sidebar container for curated Pro/AI game list |
+| Pro Game Item | `pro-game-item-{id}` | Clickable Pro/AI game card in the selector list |
+| Pro Game Category Filter | `pro-game-filter-{category}` | Category filter tab button (all, alphago, shusaku, classic) |
+| Pro Game Result Badge | `pro-game-result-badge` | Badge displaying game score/result (e.g. W+R, B+3.5) |
+| Pro Analyze KataGo Button | `btn-pro-analyze-katago` | On-demand button to run KataGo analysis on current position |
+| Pro Move Comment Box | `pro-move-comment-box` | Box displaying SGF commentary for the active move |
+| Pro Game Moves Badge | `pro-game-moves-badge` | Badge displaying total move count (e.g. 325 ตา) on each game card |

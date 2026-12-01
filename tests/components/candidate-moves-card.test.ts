@@ -53,9 +53,11 @@ describe('CandidateMovesCard Component (CANDIDATE-CARD-01)', () => {
     expect(html).toContain('Q16');
     expect(html).toContain('K10');
 
-    expect(html).toContain('ทางเลือก 1: ดีที่สุด');
-    expect(html).toContain('ทางเลือก 2: เน้นหนาแน่น');
-    expect(html).toContain('ทางเลือก 3: บุกชิงแต้ม');
+    expect(html).toContain('ดีที่สุด');
+    expect(html).toContain('เน้นหนาแน่น');
+    expect(html).toContain('บุกชิงแต้ม');
+    expect(html).not.toContain('ทางเลือก 1:');
+    expect(html).not.toContain('(Best)');
 
     expect(html).toContain('55.4');
     expect(html).toContain('+1.5');
@@ -128,5 +130,15 @@ describe('CandidateMovesCard Component (CANDIDATE-CARD-01)', () => {
     expect(html).toContain('55.4%');
     expect(html).toContain('+1.5');
     expect(html).toContain('แต้ม');
+  });
+
+  it('preserves fixed 3-slot layout with empty placeholders when only 1 candidate exists (CANDIDATE-FIXED-HEIGHT-01)', () => {
+    const singleCandidate = [mockCandidates[0]];
+    const html = renderToString(React.createElement(CandidateMovesCard, { candidates: singleCandidate }));
+
+    expect(html).toContain('D16');
+    expect(html).toContain('data-testid="candidate-move-item"');
+    expect(html).toContain('ไม่มีทางเลือกเพิ่มเติม');
+    expect(html).toContain('h-[178px]');
   });
 });

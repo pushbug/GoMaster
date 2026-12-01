@@ -1,5 +1,15 @@
 import { createInitialGameState, playMove } from './rules';
+import {
+  MAX_SGF_BYTES,
+  parseSgfTree,
+  SgfMetadata,
+  SgfNode,
+  SgfParseResult,
+} from './sgf-tree';
 import { BLACK, BoardSize, GameState, Point, WHITE } from './types';
+
+export { parseSgfTree, sanitizeSgfText, MAX_SGF_BYTES, MAX_SGF_DEPTH } from './sgf-tree';
+export type { SgfMetadata, SgfNode, SgfParseResult } from './sgf-tree';
 
 /**
  * Converts Point {x, y} to 2-letter SGF coordinate (e.g. {x:0, y:0} -> "aa")
@@ -49,50 +59,91 @@ export function exportToSgf(gameState: GameState, playerBlack = 'Black', playerW
 }
 
 /**
- * Parses an SGF string and replays it into a GameState
+ * Parses an SGF string and replays its main line into a GameState
  */
-export function importFromSgf(sgfContent: string): { success: boolean; state?: GameState; error?: string } {
+export function importFromSgf(sgfContent: string): {
+  success: boolean;
+  state?: GameState;
+  metadata?: SgfMetadata;
+  error?: string;
+} {
   try {
-    // Extract board size SZ[...] (default 19)
-    const szMatch = sgfContent.match(/SZ\[(\d+)\]/i);
-    const size: BoardSize = szMatch ? (parseInt(szMatch[1], 10) as BoardSize) : 19;
-
-    if (size !== 9 && size !== 13 && size !== 19) {
-      return { success: false, error: `Unsupported board size in SGF: ${size}` };
+    if (typeof sgfContent !== 'string' || !sgfContent.trim()) {
+      return { success: true, state: createInitialGameState(19) };
     }
 
-    let state = createInitialGameState(size);
+    if (new TextEncoder().encode(sgfContent).length > MAX_SGF_BYTES) {
+      return {
+        success: false,
+        error: `SGF exceeds maximum allowed size of ${MAX_SGF_BYTES} bytes`,
+      };
+    }
 
-    // Regex to match move nodes like ;B[pd] or ;W[dp] or ;B[]
-    const moveRegex = /;([BW])\[([a-z]{0,2})\]/gi;
-    let match: RegExpExecArray | null;
+    // Preserve graceful recovery for non-SGF plain text strings without game tree syntax
+    if (!sgfContent.includes('(')) {
+      return { success: true, state: createInitialGameState(19) };
+    }
 
-    while ((match = moveRegex.exec(sgfContent)) !== null) {
-      const colorChar = match[1].toUpperCase();
-      const coordStr = match[2].toLowerCase();
+    const parsed = parseSgfTree(sgfContent);
+    if (!parsed.success || !parsed.root || !parsed.metadata) {
+      return { success: false, error: parsed.error || 'Failed to parse SGF tree' };
+    }
 
-      const expectedColor = colorChar === 'B' ? BLACK : WHITE;
-      if (state.turn !== expectedColor) {
-        // Handle consecutive moves of same color if present
-        state.turn = expectedColor;
+    let state = createInitialGameState(parsed.metadata.boardSize);
+
+    // Apply root setup stones if present (AB / AW)
+    if (parsed.root.addBlack.length > 0 || parsed.root.addWhite.length > 0) {
+      const nextBoard = state.board.map(row => [...row]);
+      for (const pt of parsed.root.addBlack) {
+        nextBoard[pt.y][pt.x] = BLACK;
       }
+      for (const pt of parsed.root.addWhite) {
+        nextBoard[pt.y][pt.x] = WHITE;
+      }
+      state = {
+        ...state,
+        board: nextBoard,
+        initialStones: [
+          ...parsed.root.addBlack.map(point => ({ color: BLACK, point })),
+          ...parsed.root.addWhite.map(point => ({ color: WHITE, point })),
+        ],
+        initialTurn: parsed.metadata.initialTurn ?? (parsed.root.addBlack.length >= 2 && parsed.root.addWhite.length === 0 ? WHITE : BLACK),
+        turn: parsed.metadata.initialTurn ?? (parsed.root.addBlack.length >= 2 && parsed.root.addWhite.length === 0 ? WHITE : BLACK),
+      };
+    } else if (parsed.metadata.initialTurn) {
+      state = {
+        ...state,
+        turn: parsed.metadata.initialTurn,
+        initialTurn: parsed.metadata.initialTurn,
+      };
+    }
 
-      const point = sgfToPoint(coordStr, size);
-      if (point === null) {
-        // Pass
-        const result = playMove(state, 'PASS');
-        if (result.success) state = result.state;
-      } else {
-        const result = playMove(state, point);
-        if (result.success) {
-          state = result.state;
+    // Replay only the main line (first child at each branch)
+    let cursor: SgfNode | undefined = parsed.root;
+    while (cursor) {
+      if (cursor.move) {
+        const expectedColor = cursor.move.color;
+        if (state.turn !== expectedColor) {
+          state = { ...state, turn: expectedColor };
+        }
+
+        if (cursor.move.point === null) {
+          const result = playMove(state, 'PASS');
+          if (result.success) state = result.state;
         } else {
-          return { success: false, error: `Invalid SGF move at ${coordStr}: ${result.error}` };
+          const result = playMove(state, cursor.move.point);
+          if (result.success) {
+            state = result.state;
+          } else {
+            const coordStr = pointToSgf(cursor.move.point);
+            return { success: false, error: `Invalid SGF move at ${coordStr}: ${result.error}` };
+          }
         }
       }
+      cursor = cursor.children[0];
     }
 
-    return { success: true, state };
+    return { success: true, state, metadata: parsed.metadata };
   } catch (err) {
     return { success: false, error: `Failed to parse SGF: ${String(err)}` };
   }

@@ -1,8 +1,11 @@
+import React from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_NEW_GAME_CONFIG,
   getHandicapPoints,
   NewGameConfig,
+  NewGameModal,
   resolveKomi,
   validateNewGameConfig,
 } from '../../components/go/NewGameModal';
@@ -13,7 +16,7 @@ describe('NewGameModal & Handicap Configuration (UI-NEWGAME-01)', () => {
       expect(DEFAULT_NEW_GAME_CONFIG.boardSize).toBe(19);
       expect(DEFAULT_NEW_GAME_CONFIG.gameMode).toBe('vs-ai');
       expect(DEFAULT_NEW_GAME_CONFIG.playerColor).toBe('B');
-      expect(DEFAULT_NEW_GAME_CONFIG.selectedRank).toBe('1D');
+      expect(DEFAULT_NEW_GAME_CONFIG.selectedRank).toBe('8k');
       expect(DEFAULT_NEW_GAME_CONFIG.handicap).toBe(0);
       expect(DEFAULT_NEW_GAME_CONFIG.komi).toBe(6.5);
       expect(DEFAULT_NEW_GAME_CONFIG.boardTheme).toBe('wood');
@@ -32,7 +35,7 @@ describe('NewGameModal & Handicap Configuration (UI-NEWGAME-01)', () => {
       expect(validated.handicap).toBe(3);
       expect(validated.komi).toBe(0.5); // automatically adjusted for handicap
       expect(validated.gameMode).toBe('vs-ai');
-      expect(validated.selectedRank).toBe('1D');
+      expect(validated.selectedRank).toBe('8k');
     });
   });
 
@@ -123,6 +126,49 @@ describe('NewGameModal & Handicap Configuration (UI-NEWGAME-01)', () => {
       const pts5 = getHandicapPoints(9, 5);
       expect(pts5).toHaveLength(5);
       expect(pts5).toContainEqual({ x: 4, y: 4 }); // E5 center
+    });
+  });
+
+  describe('NewGameModal UI Layout & Streamlined Controls', () => {
+    it('renders board sizes without description texts and removes modal header subtitle', () => {
+      const html = renderToString(
+        React.createElement(NewGameModal, {
+          isOpen: true,
+          onClose: () => {},
+          onStartGame: () => {},
+        })
+      );
+
+      // Header description removed
+      expect(html).not.toContain('กำหนดขนาดกระดาน โหมดการเล่น และระดับความท้าทาย');
+
+      // Board sizes contain only numbers
+      expect(html).toContain('19x19');
+      expect(html).toContain('13x13');
+      expect(html).toContain('9x9');
+      expect(html).not.toContain('มาตรฐานสากล');
+      expect(html).not.toContain('ซ้อมกลางเกม');
+      expect(html).not.toContain('กระชับ/มือใหม่');
+    });
+
+    it('renders handicap buttons as single-line items with ไม่มี and numbers without เม็ด', () => {
+      const html = renderToString(
+        React.createElement(NewGameModal, {
+          isOpen: true,
+          onClose: () => {},
+          onStartGame: () => {},
+        })
+      );
+
+      // Handicap 0 is rendered as "ไม่มี" instead of "ไม่มีต่อหมาก"
+      expect(html).toContain('>ไม่มี<');
+      expect(html).not.toContain('>ไม่มีต่อหมาก<');
+
+      // Numeric buttons without "เม็ด" suffix
+      expect(html).not.toContain('>2 เม็ด<');
+      expect(html).not.toContain('>9 เม็ด<');
+      expect(html).toContain('>2<');
+      expect(html).toContain('>9<');
     });
   });
 });

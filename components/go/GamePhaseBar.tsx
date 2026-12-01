@@ -44,7 +44,7 @@ export const GamePhaseBar: React.FC<GamePhaseBarProps> = ({
 
   return (
     <div
-      className={`p-2.5 sm:p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 text-zinc-200 shadow-md flex flex-col gap-2 ${className}`}
+      className={`p-2.5 sm:p-3 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 flex flex-col gap-2 ${className}`}
       data-testid="game-phase-bar"
     >
       {/* Top Meta Info */}
@@ -62,11 +62,11 @@ export const GamePhaseBar: React.FC<GamePhaseBarProps> = ({
       </div>
 
       {/* Unified Progress Bar Track */}
-      <div className="relative w-full h-2.5 bg-zinc-950/80 rounded-full overflow-hidden border border-zinc-800/80 p-0.5">
+      <div className="relative w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800 p-0.5">
         <div
           className={`h-full rounded-full bg-linear-to-r ${getPhaseColor(
             phaseInfo.phase
-          )} transition-all duration-300 shadow-xs`}
+          )} transition-all duration-300`}
           style={{ width: `${progressPercent}%` }}
         />
       </div>

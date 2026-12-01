@@ -118,4 +118,22 @@ describe('GoControls Action Bar UI Layout (UI-CONTROLS-01)', () => {
     expect(html).toContain('data-testid="btn-replay-last"');
     expect(html).toContain('title="ไปตาล่าสุด / กลับสู่เกม (End)"');
   });
+
+  it('hides Undo, Pass, Resign and game-over match buttons when hideMatchActions is true', () => {
+    const gameState = createInitialGameState(19);
+    const html = renderToString(
+      React.createElement(GoControls, {
+        gameState,
+        hideMatchActions: true,
+        heatmapMode: 'none',
+        onSelectHeatmapMode: () => {},
+      })
+    );
+
+    expect(html).toContain('data-testid="btn-replay-first"');
+    expect(html).toContain('data-testid="toggle-heatmap-mode"');
+    expect(html).not.toContain('data-testid="btn-undo"');
+    expect(html).not.toContain('data-testid="btn-pass"');
+    expect(html).not.toContain('data-testid="btn-resign"');
+  });
 });

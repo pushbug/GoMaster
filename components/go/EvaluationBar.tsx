@@ -48,7 +48,7 @@ export interface PlayerIdentityResult {
 export function getPlayerIdentityLabels(
   gameMode: 'vs-ai' | 'self-study' = 'vs-ai',
   playerColor: 'B' | 'W' = 'B',
-  selectedRank: string = '1D',
+  selectedRank: string = '8k',
   userName = 'คุณ'
 ): PlayerIdentityResult {
   if (gameMode === 'self-study') {
@@ -125,7 +125,7 @@ export const EvaluationBar: React.FC<EvaluationBarProps> = ({
   isThinking = false,
   gameMode = 'vs-ai',
   playerColor = 'B',
-  selectedRank = '1D',
+  selectedRank = '8k',
   userName = 'คุณ',
   turn = 1,
   moveNumber = 0,
@@ -153,7 +153,7 @@ export const EvaluationBar: React.FC<EvaluationBarProps> = ({
 
   return (
     <div
-      className={`flex flex-col gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-zinc-900/95 border border-zinc-800 text-zinc-100 shadow-xl ${className}`}
+      className={`flex flex-col gap-2.5 p-3 sm:p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 ${className}`}
       style={style}
       data-testid="eval-bar"
     >
@@ -172,14 +172,14 @@ export const EvaluationBar: React.FC<EvaluationBarProps> = ({
             </div>
           ) : (
             <div
-              className={`flex items-center gap-2 px-3 py-1 rounded-xl border transition-all ${
+              className={`flex items-center gap-2 px-3 py-1 rounded-lg border transition-colors ${
                 isBlackTurn
-                  ? 'bg-zinc-950/90 border-amber-500/70 shadow-sm shadow-amber-500/10'
-                  : 'bg-zinc-800/80 border-amber-500/70 shadow-sm shadow-amber-500/10'
+                  ? 'bg-zinc-950 border-amber-500/70'
+                  : 'bg-zinc-800 border-amber-500/70'
               }`}
             >
               <div
-                className={`w-3.5 h-3.5 rounded-full border shadow-sm ${
+                className={`w-3.5 h-3.5 rounded-full border ${
                   isBlackTurn
                     ? 'bg-zinc-950 border-zinc-500'
                     : 'bg-zinc-100 border-zinc-400'
@@ -229,7 +229,7 @@ export const EvaluationBar: React.FC<EvaluationBarProps> = ({
         {/* Left: Black Player Identity, Points, Winrate & Black Captures */}
         <div className="flex items-center gap-2 text-zinc-100" data-testid="eval-black-score">
           <div className="flex items-center gap-1.5" data-testid="eval-player-black">
-            <div className="w-3.5 h-3.5 rounded-full bg-zinc-950 border border-zinc-600 shadow-sm" />
+            <div className="w-3.5 h-3.5 rounded-full bg-zinc-950 border border-zinc-600" />
             <span className="font-sans font-bold text-sm text-zinc-100">
               {identity.black.name}
             </span>
@@ -290,22 +290,22 @@ export const EvaluationBar: React.FC<EvaluationBarProps> = ({
             <span className="font-sans font-bold text-sm text-zinc-100">
               {identity.white.name}
             </span>
-            <div className="w-3.5 h-3.5 rounded-full bg-zinc-100 border border-zinc-400 shadow-sm" />
+            <div className="w-3.5 h-3.5 rounded-full bg-zinc-100 border border-zinc-400" />
           </div>
         </div>
       </div>
 
       {/* 3. Dual Bar Progress (Concealed in Zen Mode) */}
       {!zenMode && (
-        <div className="relative h-3.5 w-full rounded-full overflow-hidden bg-zinc-950 border border-zinc-700/60 flex shadow-inner">
+        <div className="relative h-3 w-full rounded-full overflow-hidden bg-zinc-950 border border-zinc-800 flex">
           {/* Black Share (Left) */}
           <div
-            className="h-full bg-linear-to-r from-zinc-950 to-zinc-800 transition-all duration-500 ease-out flex items-center justify-end pr-2 text-[10px] font-mono font-bold text-zinc-400"
+            className="h-full bg-zinc-800 transition-all duration-500 ease-out flex items-center justify-end pr-2 text-[10px] font-mono font-bold text-zinc-400"
             style={{ width: `${clampedWinrate}%` }}
           />
           {/* White Share (Right) */}
           <div
-            className="h-full bg-linear-to-r from-zinc-200 to-zinc-50 transition-all duration-500 ease-out flex items-center pl-2 text-[10px] font-mono font-bold text-zinc-800"
+            className="h-full bg-zinc-200 transition-all duration-500 ease-out flex items-center pl-2 text-[10px] font-mono font-bold text-zinc-800"
             style={{ width: `${100 - clampedWinrate}%` }}
           />
           {/* 50% Equilibrium Center Mark */}

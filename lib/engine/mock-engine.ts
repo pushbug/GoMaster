@@ -26,10 +26,19 @@ export function generateMockAnalysis(query: KataGoAnalysisQuery): EngineAnalysis
   const boardSize = boardXSize as BoardSize;
   const moveCount = moves.length;
 
-  // 1. Reconstruct board state from moves
+  // 1. Reconstruct board state from initialStones (if any) then moves
   const board: Stone[][] = [];
   for (let y = 0; y < boardSize; y++) {
     board.push(new Array(boardSize).fill(EMPTY));
+  }
+
+  if (query.initialStones && query.initialStones.length > 0) {
+    for (const [color, coordStr] of query.initialStones) {
+      const pt = stringToPoint(coordStr, boardSize);
+      if (pt && pt.x >= 0 && pt.x < boardSize && pt.y >= 0 && pt.y < boardSize) {
+        board[pt.y][pt.x] = color === 'B' ? BLACK : WHITE;
+      }
+    }
   }
 
   let lastMovePoint: Point | null = null;
@@ -44,7 +53,9 @@ export function generateMockAnalysis(query: KataGoAnalysisQuery): EngineAnalysis
 
   // 2. Identify players
   const lastMoveColor = moveCount > 0 ? moves[moveCount - 1][0] : null;
-  const currentPlayer: KataGoColor = lastMoveColor === 'B' ? 'W' : 'B';
+  const currentPlayer: KataGoColor = lastMoveColor
+    ? (lastMoveColor === 'B' ? 'W' : 'B')
+    : (query.initialPlayer ?? 'B');
   const myColor: PlayerColor = currentPlayer === 'B' ? BLACK : WHITE;
   const oppColor: PlayerColor = currentPlayer === 'B' ? WHITE : BLACK;
 

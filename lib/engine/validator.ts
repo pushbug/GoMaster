@@ -90,6 +90,82 @@ export function validateAndSanitizeRequest(
     }
   }
 
+  // 2b. Optional initialStones & initialPlayer validation
+  const sanitizedInitialStones: KataGoMove[] = [];
+  const seenInitialCoords = new Set<string>();
+
+  if (req.initialStones !== undefined) {
+    if (!Array.isArray(req.initialStones)) {
+      return { valid: false, error: 'Field "initialStones" must be an array' };
+    }
+    const maxInitialStones = boardSize * boardSize;
+    if (req.initialStones.length > maxInitialStones) {
+      return {
+        valid: false,
+        error: `initialStones exceeds maximum board capacity of ${maxInitialStones}`,
+      };
+    }
+
+    for (let i = 0; i < req.initialStones.length; i++) {
+      const item = req.initialStones[i];
+      if (!item || typeof item !== 'object') {
+        return { valid: false, error: `Invalid initialStone item at index ${i}` };
+      }
+      const color = item.color?.toUpperCase();
+      if (color !== 'B' && color !== 'W') {
+        return {
+          valid: false,
+          error: `Invalid color at initialStone index ${i}: "${item.color}". Must be "B" or "W".`,
+        };
+      }
+      const pt = item.point as Point;
+      if (
+        !pt ||
+        typeof pt.x !== 'number' ||
+        typeof pt.y !== 'number' ||
+        !Number.isInteger(pt.x) ||
+        !Number.isInteger(pt.y)
+      ) {
+        return { valid: false, error: `initialStone coordinates at index ${i} must be integers` };
+      }
+      if (pt.x < 0 || pt.x >= boardSize || pt.y < 0 || pt.y >= boardSize) {
+        return {
+          valid: false,
+          error: `initialStone coordinates (${pt.x}, ${pt.y}) at index ${i} are outside ${boardSize}x${boardSize} bounds`,
+        };
+      }
+      const key = `${pt.x},${pt.y}`;
+      if (seenInitialCoords.has(key)) {
+        return {
+          valid: false,
+          error: `Duplicate initialStone coordinate (${pt.x}, ${pt.y}) at index ${i}`,
+        };
+      }
+      seenInitialCoords.add(key);
+      sanitizedInitialStones.push([color, pointToString(pt, boardSize)]);
+    }
+  }
+
+  let sanitizedInitialPlayer: 'B' | 'W' | undefined;
+  if (req.initialPlayer !== undefined) {
+    const p = String(req.initialPlayer).toUpperCase();
+    if (p !== 'B' && p !== 'W') {
+      return { valid: false, error: `Invalid initialPlayer "${req.initialPlayer}". Must be "B" or "W".` };
+    }
+    sanitizedInitialPlayer = p;
+  }
+
+  // Reject if first move collides directly with an initial setup stone
+  if (sanitizedInitialStones.length > 0 && req.moves.length > 0 && req.moves[0]?.point) {
+    const firstPt = req.moves[0].point;
+    if (seenInitialCoords.has(`${firstPt.x},${firstPt.y}`)) {
+      return {
+        valid: false,
+        error: `First move (${firstPt.x}, ${firstPt.y}) collides with an initial setup stone`,
+      };
+    }
+  }
+
   // 3. Rules & Komi validation
   const rules = req.rules === 'chinese' ? 'chinese' : 'japanese';
   const komi = typeof req.komi === 'number' && !isNaN(req.komi) && req.komi >= -50 && req.komi <= 50
@@ -104,6 +180,8 @@ export function validateAndSanitizeRequest(
   const sanitizedQuery: KataGoAnalysisQuery = {
     id: queryId,
     moves: sanitizedMoves,
+    ...(sanitizedInitialStones.length > 0 ? { initialStones: sanitizedInitialStones } : {}),
+    ...(sanitizedInitialPlayer ? { initialPlayer: sanitizedInitialPlayer } : {}),
     rules,
     komi,
     boardXSize: boardSize,

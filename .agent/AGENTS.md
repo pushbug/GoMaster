@@ -42,10 +42,8 @@ Skills in `.agent/skills/` enforce a strict access control taxonomy in their YAM
 
 - Chat replies to the user: Thai, concise, easy to follow. Explain just enough.
 - All written artifacts (docs, plans, code, comments, commit msgs): English only — token efficiency. Write for the AI to re-read, not for the user.
-- **Two-layer output** (audit, debug, coding, and any phase that reports findings to the user):
-  - **Layer 1 — สรุป (ไทย):** 1–2 sentences in plain language + options if applicable. No deep jargon. For the human.
-  - **Layer 2 — [for AI] Technical:** Compact block with `file:line`, root cause, fix path. For the next AI turn to act precisely. Always after Layer 1.
-- **Next Command Directive:** All `.consult` Layer 1 replies must conclude with a mandatory single-line directive instructing the human on the exact next dot-command to run (.plan, .grill, .audit, or no action needed).
+- **Single-layer output:** Reply in concise Thai summary for the human only. Do not emit `Layer 2 — [for AI]` blocks; rely on `docs/INDEX.md`, `docs/current_plan.md`, and source files for technical context.
+- **Next Command Directive:** All `.consult` replies must conclude with a mandatory single-line directive instructing the human on the exact next dot-command to run (.plan, .grill, .audit, or no action needed).
 
 ## Global
 

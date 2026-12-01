@@ -311,4 +311,68 @@ describe('KataGo Analysis Engine Bridge', () => {
       expect(json.error).toContain('Invalid board size');
     });
   });
+
+  describe('InitialStones & InitialPlayer Contract (ENG-INIT-01)', () => {
+    it('validates, deduplicates, and rejects colliding initialStones in validator', async () => {
+      const { validateAndSanitizeRequest } = await import('../../lib/engine/validator');
+
+      const valid = validateAndSanitizeRequest({
+        boardSize: 9,
+        initialStones: [
+          { color: 'B', point: { x: 2, y: 2 } },
+          { color: 'W', point: { x: 6, y: 6 } },
+        ],
+        initialPlayer: 'W',
+        moves: [{ color: 'W', point: { x: 4, y: 4 } }],
+      });
+      expect(valid.valid).toBe(true);
+      expect(valid.sanitizedQuery?.initialStones).toEqual([
+        ['B', 'C7'],
+        ['W', 'G3'],
+      ]);
+      expect(valid.sanitizedQuery?.initialPlayer).toBe('W');
+
+      const dup = validateAndSanitizeRequest({
+        boardSize: 9,
+        initialStones: [
+          { color: 'B', point: { x: 2, y: 2 } },
+          { color: 'W', point: { x: 2, y: 2 } },
+        ],
+        moves: [],
+      });
+      expect(dup.valid).toBe(false);
+      expect(dup.error).toContain('Duplicate initialStone');
+
+      const collision = validateAndSanitizeRequest({
+        boardSize: 9,
+        initialStones: [{ color: 'B', point: { x: 2, y: 2 } }],
+        moves: [{ color: 'W', point: { x: 2, y: 2 } }],
+      });
+      expect(collision.valid).toBe(false);
+      expect(collision.error).toContain('collides');
+    });
+
+    it('reconstructs initialStones and honors initialPlayer in generateMockAnalysis', () => {
+      const result = generateMockAnalysis({
+        id: 'mock_init_1',
+        boardXSize: 9,
+        boardYSize: 9,
+        rules: 'japanese',
+        komi: 6.5,
+        initialStones: [
+          ['B', 'C7'],
+          ['W', 'G3'],
+        ],
+        initialPlayer: 'W',
+        moves: [],
+      });
+
+      expect(result.currentPlayer).toBe('W');
+      expect(result.suggestedMoves.length).toBeGreaterThan(0);
+      // Should not suggest already occupied initialStones
+      const coords = result.suggestedMoves.map(m => m.coord);
+      expect(coords).not.toContain('C7');
+      expect(coords).not.toContain('G3');
+    });
+  });
 });

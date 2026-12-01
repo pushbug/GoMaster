@@ -203,9 +203,11 @@ export function createHandicapGameState(
   if (!handicapPoints || handicapPoints.length < 2) return initial;
 
   const nextBoard = cloneBoard(initial.board);
+  const initialStones: GameState['initialStones'] = [];
   for (const pt of handicapPoints) {
     if (pt.y >= 0 && pt.y < boardSize && pt.x >= 0 && pt.x < boardSize) {
       nextBoard[pt.y][pt.x] = BLACK;
+      initialStones.push({ color: BLACK, point: { x: pt.x, y: pt.y } });
     }
   }
 
@@ -214,6 +216,8 @@ export function createHandicapGameState(
     ...initial,
     board: nextBoard,
     turn: WHITE, // In handicap Go, White plays the first move
+    initialStones,
+    initialTurn: WHITE,
     boardHashes: new Set([hash]),
   };
 }
@@ -339,6 +343,8 @@ export function playMove(
     board: nextBoard,
     boardSize,
     turn: opponentColor,
+    initialStones: gameState.initialStones,
+    initialTurn: gameState.initialTurn,
     captures: nextCaptures,
     history: [...history, record],
     boardHashes: nextHashes,

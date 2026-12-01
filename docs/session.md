@@ -1,34 +1,23 @@
-### Goal: Reconfigure GoMaster development server and launcher to port 3500 and streamline co-pilot workflow with .audit command prefix.
+### Goal: Remove `Layer 2 — [for AI]` output blocks across `.agent/AGENTS.md`, phase skills, and `.agent/.cursor/` mirrors (Option B) for concise single-layer Thai responses.
 
 ### Status: COMPLETE
 
 ### Done:
-- Reconfigured Next.js dev and start scripts in `package.json` to port 3500 (`next dev -p 3500`, `next start -p 3500`) to eliminate port collisions.
-- Updated macOS launcher script `scripts/create-macos-app.sh` and `README.md` to target `http://localhost:3500`.
-- Transitioned primary review command from `.scrutinize` to `.audit` with alias compatibility across `.agent/AGENTS.md` and `.agent/.cursor/rules/copilot-core.mdc`.
-- Migrated review skills to `.agent/skills/audit/SKILL.md` and `.agent/.cursor/skills/audit/SKILL.md` in 100% parity under SKILL SYNC rule.
-- Registered test IDs `TOOL-PORT-01` and `TOOL-CMD-01` in `docs/tests/CATALOG.md` with tests in `tests/scripts/port-configuration.test.ts` and `tests/scripts/command-gate.test.ts`.
-- Verified 100% test pass rate (225/225 tests across 27 suites) and 0 TypeScript compiler errors.
+- Removed `Two-layer output` / `Layer 2 — [for AI]` from `.agent/AGENTS.md` and `.agent/.cursor/rules/copilot-core.mdc`, enforcing single-layer Thai output.
+- Removed `Layer 2 — [for AI]` sections from `.agent/skills/{consult,grill,coding,debug,audit}/SKILL.md` and mirrored all 5 files to `.agent/.cursor/skills/`.
+- Verified zero remaining `Layer 2` / `for AI` output instructions in `.agent/skills/` and `.agent/.cursor/skills/` and passed `.audit`.
 
 ### Next:
-- 1. Add game export/import SGF file upload modal for reviewing external games.
-- 2. Implement Joseki dictionary / shape pattern recognition library for 1-Dan training.
-- 3. Add sound customization settings (stone click, capture sound effects, timer beeps).
+- 1. Continue Match Records Calendar view (`.plan` or answer `.grill` questions on `MAX_SAVED_MATCHES = 50`, local timezone grouping, `/history` route vs modal, and mini dashboard scope).
+- 2. Plan and build Milestone 7 (`/positional` Positional Advantage & Pressure Drills).
+- 3. Plan and build Milestone 8 (`/tsumego` 1,000-Puzzle Tsumego Trainer).
 
 ### Decisions:
-- ADR 001: Next.js App Router + TypeScript + Tailwind CSS.
-- ADR 002: Canvas/SVG Hybrid Architecture for Go Board.
-- ADR 003: KataGo JSON Analysis Protocol.
-- ADR 004: Server-Side AI Coach Layer via Google Gemini Flash.
-- ADR 005: Handicap Undo State Preservation & Hook Decomposition.
-- ADR 006: GoControls Single-Line Action Bar & 3-Pill Heatmap Segmented Switcher.
-- ADR 007: Sub-hook Decomposition (useBotTurn, useGameAnalysis, useDeadStonesDetection).
-- ADR 008: AI Panel Layout Stabilization & Silent Background Loading.
-- ADR 009: Dev Server Port 3001, Native macOS Launcher Bundle, and Zen Mode / Collapsible Sidebar.
-- ADR 010: Dev Server Port 3500 & Command Prefix Optimization (.audit).
+- ADR 001–012: Core Next.js App Router, Canvas/SVG GoBoard, KataGo JSON bridge, Gemini Coach proxy, sub-hook decomposition, port 3500, shared SGF tree/setup/markers core, and Pro Games Archive.
+- Agent Workflow: Single-layer Thai chat output (relying on `docs/INDEX.md` and `docs/current_plan.md` for AI context).
 
 ### Skills:
-- `plan` (.agent/skills/plan/) — Milestone planning and TDD-lite specification.
-- `coding` (.agent/skills/coding/) — Surgical implementation and self-healing validation.
-- `audit` (.agent/skills/audit/) — Quality, AppSec, and plan/code gatekeeping.
-- `handoff` (.agent/skills/handoff/) — Session closure and persistent state transfer.
+- [`plan`](.agent/skills/plan/) — Milestone planning and TDD-lite specification.
+- [`coding`](.agent/skills/coding/) — Surgical implementation and self-healing validation.
+- [`audit`](.agent/skills/audit/) — Quality, AppSec, and plan/code gatekeeping.
+- [`handoff`](.agent/skills/handoff/) — Session closure and persistent state transfer.

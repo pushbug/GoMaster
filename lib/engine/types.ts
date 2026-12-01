@@ -13,6 +13,8 @@ export type KataGoMove = [KataGoColor, string];
 export interface KataGoAnalysisQuery {
   id: string;
   moves: KataGoMove[];
+  initialStones?: KataGoMove[];
+  initialPlayer?: KataGoColor;
   rules: 'japanese' | 'chinese' | 'korean' | 'tromp-taylor';
   komi: number;
   boardXSize: number;
@@ -86,6 +88,11 @@ export interface AnalyzeApiRequest {
     color: 'B' | 'W';
     point: Point | null; // null for pass
   }>;
+  initialStones?: Array<{
+    color: 'B' | 'W';
+    point: Point;
+  }>;
+  initialPlayer?: KataGoColor;
   rules?: 'japanese' | 'chinese';
   komi?: number;
   maxVisits?: number;

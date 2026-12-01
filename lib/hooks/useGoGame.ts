@@ -4,11 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { GameMode } from '@/components/go/GameModeSelector';
 import { Rank } from '@/lib/engine/difficulty';
 import { EngineAnalysisResult } from '@/lib/engine/types';
-import {
-  createReplaySnapshot,
-  getDisplayState,
-  restoreReplaySnapshot,
-} from '@/lib/go/replay';
+import { restoreReplaySnapshot } from '@/lib/go/replay';
 import {
   createHandicapGameState,
   createInitialGameState,
@@ -17,12 +13,12 @@ import {
 } from '@/lib/go/rules';
 import { exportToSgf } from '@/lib/go/sgf';
 import { stoneSoundEngine } from '@/lib/go/sound';
-import { BLACK, BoardSize, GameState, Point, ReplaySnapshot, WHITE } from '@/lib/go/types';
+import { BLACK, BoardSize, GameState, Point, WHITE } from '@/lib/go/types';
 import { calculateAccuracy, MatchRecord, saveMatchRecord } from '@/lib/storage/match-history';
+import { useBoardTimeline } from './useBoardTimeline';
 import { useBotTurn } from './useBotTurn';
 import { useDeadStonesDetection } from './useDeadStonesDetection';
 import { useGameAnalysis } from './useGameAnalysis';
-import { useReplayNavigation } from './useReplayNavigation';
 
 export interface UseGoGameOptions {
   initialBoardSize?: BoardSize;
@@ -31,42 +27,15 @@ export interface UseGoGameOptions {
 }
 
 /**
- * Main coordinator hook composing game state, replay navigation,
- * KataGo analysis, Gemini coaching, and bot AI auto-play loop.
+ * Main coordinator hook composing board timeline, KataGo analysis,
+ * Gemini coaching, dead-stones detection, and bot AI auto-play loop.
  */
 export function useGoGame(options: UseGoGameOptions = {}) {
   const { initialBoardSize = 19, soundEnabled = true, zenMode = false } = options;
 
-  const [gameState, setGameState] = useState<GameState>(() =>
-    createInitialGameState(initialBoardSize)
-  );
-
-  // Lightweight board positions for replay. The growing move history remains
-  // canonical on gameState and is not duplicated in every snapshot.
-  const [historySnapshots, setHistorySnapshots] = useState<ReplaySnapshot[]>(() => [
-    createReplaySnapshot(createInitialGameState(initialBoardSize)),
-  ]);
-
-  const {
-    reviewStep,
-    setReviewStep,
-    isReviewing,
-    handleStepPrev,
-    handleStepNext,
-    handleStepFirst,
-    handleStepLast,
-    handleReturnToLive,
-    handleSelectStep,
-  } = useReplayNavigation({
-    totalMoves: gameState.history.length,
-    soundEnabled,
-  });
-
-  const displayGameState = getDisplayState(gameState, historySnapshots, reviewStep);
-
   // Game Mode & Player Preferences
   const [gameMode, setGameMode] = useState<GameMode>('vs-ai');
-  const [selectedRank, setSelectedRank] = useState<Rank>('1D');
+  const [selectedRank, setSelectedRank] = useState<Rank>('8k');
   const [playerColor, setPlayerColor] = useState<'B' | 'W'>('B');
   const [playerLosses, setPlayerLosses] = useState<number[]>([]);
   const matchSavedRef = useRef<boolean>(false);
@@ -98,6 +67,54 @@ export function useGoGame(options: UseGoGameOptions = {}) {
     selectedRank,
   });
 
+  // Sub-Hook 1b: Shared Board State, Replay Navigation & Variation Branching
+  const {
+    gameState,
+    setGameState,
+    historySnapshots,
+    setHistorySnapshots,
+    displayGameState,
+    reviewStep,
+    setReviewStep,
+    isReviewing,
+    branches,
+    activeBranchId,
+    activeBranch,
+    isBranchActive,
+    branchStep,
+    isBranchAiReplying,
+    activeBranchWinrateHistory,
+    activeBranchScoreLeadHistory,
+    playInReviewOrBranch,
+    handleSelectTreeNode,
+    handleReturnToMain,
+    handleBotReplyInBranch,
+    handleClearBranches,
+    appendMainMove,
+    resetTimeline,
+    handleStepPrev,
+    handleStepNext,
+    handleStepFirst,
+    handleStepLast,
+    handleReturnToLive,
+    handleSelectStep,
+  } = useBoardTimeline({
+    initialBoardSize,
+    soundEnabled,
+    zenMode,
+    selectedRank,
+    analysis,
+    setAnalysis,
+    coachAdvice,
+    setCoachAdvice,
+    winrateHistory,
+    scoreLeadHistory,
+    requestAnalysis,
+    requestCoachAdvice,
+    cancelInflightRequests,
+    analysisSeqRef,
+  });
+
   // Sub-Hook 2: Dead Stones Detection & Post-Match Victory Modal
   const {
     deadStonesSummary,
@@ -114,16 +131,16 @@ export function useGoGame(options: UseGoGameOptions = {}) {
     isReviewing,
     reviewStep,
     historyLength: historySnapshots.length,
+    isBranchActive,
   });
 
   // Callbacks for Bot AI Turn sub-hook
   const handleBotMove = useCallback((nextState: GameState, scoreLoss?: number) => {
-    setGameState(nextState);
-    setHistorySnapshots(prev => [...prev, createReplaySnapshot(nextState)]);
+    appendMainMove(nextState);
     if (typeof scoreLoss === 'number' && scoreLoss > 0) {
       setPlayerLosses(prev => [...prev, scoreLoss]);
     }
-  }, []);
+  }, [appendMainMove]);
 
   const handleRecordHistoryEvaluation = useCallback((winrate: number, scoreLead: number) => {
     setWinrateHistory(prev => [...prev, winrate]);
@@ -155,17 +172,19 @@ export function useGoGame(options: UseGoGameOptions = {}) {
     zenMode,
   });
 
-  // User Move Action
+  // User Move Action (auto-forks into What-if branch when reviewing or post-game)
   const handlePlayMove = async (point: Point) => {
-    if (isAiThinkingRef.current) return;
-    if (isReviewing) return;
+    if (isAiThinkingRef.current || isBranchAiReplying) return;
+    if (isBranchActive || isReviewing || gameState.isGameOver) {
+      await playInReviewOrBranch(point);
+      return;
+    }
 
     const result = playMove(gameState, point);
     if (!result.success) return;
 
     const nextState = result.state;
-    setGameState(nextState);
-    setHistorySnapshots(prev => [...prev, createReplaySnapshot(nextState)]);
+    appendMainMove(nextState);
 
     if (soundEnabled) {
       stoneSoundEngine.playStoneClick();
@@ -230,7 +249,7 @@ export function useGoGame(options: UseGoGameOptions = {}) {
 
   // Game Control Actions
   const handlePass = () => {
-    if (isAiThinking || isAiThinkingRef.current || isReviewing) return;
+    if (isAiThinking || isAiThinkingRef.current || isReviewing || isBranchActive) return;
     const result = playMove(gameState, 'PASS');
     if (result.success) {
       let finalState = result.state;
@@ -247,22 +266,20 @@ export function useGoGame(options: UseGoGameOptions = {}) {
           resignReason: 'จบเกมด้วยการผ่านหมากทั้งสองฝ่าย',
         };
       }
-      setGameState(finalState);
-      setHistorySnapshots(prev => [...prev, createReplaySnapshot(finalState)]);
+      appendMainMove(finalState);
     }
   };
 
   const handleResign = () => {
-    if (isAiThinking || isAiThinkingRef.current || isReviewing) return;
+    if (isAiThinking || isAiThinkingRef.current || isReviewing || isBranchActive) return;
     const result = playMove(gameState, 'RESIGN');
     if (result.success) {
-      setGameState(result.state);
-      setHistorySnapshots(prev => [...prev, createReplaySnapshot(result.state)]);
+      appendMainMove(result.state);
     }
   };
 
   const handleUndo = () => {
-    if (isAiThinking || isAiThinkingRef.current) return;
+    if (isAiThinking || isAiThinkingRef.current || isBranchActive) return;
     resetBotTurn();
     cancelInflightRequests();
     const seq = ++analysisSeqRef.current;
@@ -289,7 +306,6 @@ export function useGoGame(options: UseGoGameOptions = {}) {
     setHistorySnapshots(prev => prev.slice(0, targetIndex + 1));
     setReviewStep(null);
 
-    // Refresh analysis for the restored position
     if (!nextState.isGameOver && nextState.history.length > 0) {
       requestAnalysis(nextState, selectedRank).then(evalResult => {
         if (seq === analysisSeqRef.current && evalResult) {
@@ -318,9 +334,7 @@ export function useGoGame(options: UseGoGameOptions = {}) {
         ? createHandicapGameState(targetSize, handicapPoints)
         : createInitialGameState(targetSize);
 
-    setGameState(initial);
-    setHistorySnapshots([createReplaySnapshot(initial)]);
-    setReviewStep(null);
+    resetTimeline(initial);
   };
 
   const handleModeChange = (newMode: GameMode) => {
@@ -343,12 +357,24 @@ export function useGoGame(options: UseGoGameOptions = {}) {
     setReviewStep,
     isReviewing,
     historySnapshots,
+    branches,
+    activeBranchId,
+    activeBranch,
+    isBranchActive,
+    branchStep,
+    isBranchAiReplying,
+    activeWinrateHistory: isBranchActive ? activeBranchWinrateHistory : winrateHistory,
+    activeScoreLeadHistory: isBranchActive ? activeBranchScoreLeadHistory : scoreLeadHistory,
     handleStepPrev,
     handleStepNext,
     handleStepFirst,
     handleStepLast,
     handleReturnToLive,
     handleSelectStep,
+    handleSelectTreeNode,
+    handleReturnToMain,
+    handleBotReplyInBranch,
+    handleClearBranches,
     gameMode,
     setGameMode,
     selectedRank,

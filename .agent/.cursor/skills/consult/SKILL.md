@@ -26,7 +26,7 @@ Act as a senior Go software architect and full-stack engineer who knows the enti
 
 1. **Session anchor** (first use per session): read `docs/INDEX.md` + `docs/session.md` to orient.
 2. **Scope reads:** Use the routing table below to find relevant docs. Read source files directly when needed.
-3. **Answer:** Respond using the Two-Layer format below.
+3. **Answer:** Respond concisely in Thai using the format below.
 
 ## DOC ROUTING TABLE
 
@@ -66,16 +66,3 @@ When the user proposes a new feature, improvement, or idea under `.consult`:
   - If requirement needs stress-testing first: _ก้าวต่อไป สั่ง: `.grill [หัวข้อ]`_
   - If referencing code/plan ready for audit: _ก้าวต่อไป สั่ง: `.audit ตรวจแผน` (หรือ `.audit ตรวจโค้ด`)_
   - If purely informational inquiry (no further action needed): _จบการปรึกษา: ไม่จำเป็นต้องสั่งคำสั่งเพิ่ม_
-
-### Layer 2 — [for AI] Technical
-
-Use this exact structure per claim:
-
-```
-Claim: [what is true]
-Source: file:line
-Trace: A → B → C (omit if trivial)
-```
-
-- One block per distinct claim. No narrative prose.
-- Data flow or dependency chain when relevant.

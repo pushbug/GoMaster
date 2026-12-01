@@ -69,17 +69,10 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200"
       data-testid="modal-victory"
     >
-      <div className="max-w-lg w-full bg-zinc-900 border border-zinc-700/80 rounded-3xl shadow-2xl p-6 text-zinc-100 flex flex-col gap-4 relative overflow-hidden">
-        {/* Glow accent */}
-        <div
-          className={`absolute -top-16 -right-16 w-44 h-44 rounded-full blur-3xl pointer-events-none ${
-            isPlayerWinner ? 'bg-amber-500/20' : 'bg-rose-500/15'
-          }`}
-        />
-
+      <div className="max-w-lg w-full bg-zinc-900 border border-zinc-700/80 rounded-2xl p-6 text-zinc-100 flex flex-col gap-4 relative overflow-hidden">
         {/* Close / Inspect Button */}
         <button
           type="button"
@@ -93,9 +86,9 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
         {/* Header: Winner & Title */}
         <div className="flex items-center gap-3.5 pr-8">
           <div
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-lg ${
+            className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
               isPlayerWinner
-                ? 'bg-linear-to-tr from-amber-600 to-amber-400 text-zinc-950'
+                ? 'bg-amber-500 text-zinc-950 font-bold'
                 : 'bg-zinc-800 text-zinc-300'
             }`}
           >
@@ -243,7 +236,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
             type="button"
             onClick={onNewGame}
             data-testid="btn-victory-new-game"
-            className="flex-1 py-2.5 px-4 rounded-xl bg-linear-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-sm shadow-lg transition-all cursor-pointer text-center flex items-center justify-center gap-1.5"
+            className="flex-1 py-2 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition-colors cursor-pointer text-center flex items-center justify-center gap-1.5"
           >
             <RotateCcw className="w-4 h-4" />
             <span>เริ่มเกมใหม่</span>

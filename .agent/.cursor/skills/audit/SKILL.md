@@ -84,10 +84,6 @@ invocation_type: user-invoked
 - [x] หรือ [ ] 5. คำวินิจฉัย: ผ่าน (Ship) -> สั่ง .done ปิดงานได้เลย / Fix-then-ship / Reject
 ```
 
-**Layer 2 — [for AI] Technical (Both Modes):**
-- Blocker → Major → Nit. Per finding: `file:line | Issue | Root cause [tag] | Impact | Fix`
-- Test Result: `ผ่าน: X | ล้มเหลว: Y | ข้าม: Z`
-
 ## PROHIBITIONS
 
 - NEVER write code or fixes in audit. Report only.

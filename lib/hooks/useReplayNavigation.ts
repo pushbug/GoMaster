@@ -10,9 +10,19 @@ import {
 } from '@/lib/go/replay';
 import { stoneSoundEngine } from '@/lib/go/sound';
 
+export interface BranchNavigationOverride {
+  isBranchActive: boolean;
+  prev: () => void;
+  next: () => void;
+  first: () => void;
+  last: () => void;
+}
+
 export interface UseReplayNavigationOptions {
   totalMoves: number;
+  initialReviewStep?: number | null;
   soundEnabled?: boolean;
+  branchOverrideRef?: React.RefObject<BranchNavigationOverride | null>;
 }
 
 export interface UseReplayNavigationReturn {
@@ -34,8 +44,8 @@ export interface UseReplayNavigationReturn {
 export function useReplayNavigation(
   options: UseReplayNavigationOptions
 ): UseReplayNavigationReturn {
-  const { totalMoves, soundEnabled = true } = options;
-  const [reviewStep, setReviewStep] = useState<number | null>(null);
+  const { totalMoves, initialReviewStep = null, soundEnabled = true, branchOverrideRef } = options;
+  const [reviewStep, setReviewStep] = useState<number | null>(initialReviewStep);
 
   const isReviewing = isReviewingPastMove(reviewStep, totalMoves);
 
@@ -97,22 +107,38 @@ export function useReplayNavigation(
 
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        handleStepPrev();
+        if (branchOverrideRef?.current?.isBranchActive) {
+          branchOverrideRef.current.prev();
+        } else {
+          handleStepPrev();
+        }
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        handleStepNext();
+        if (branchOverrideRef?.current?.isBranchActive) {
+          branchOverrideRef.current.next();
+        } else {
+          handleStepNext();
+        }
       } else if (e.key === 'Home') {
         e.preventDefault();
-        handleStepFirst();
+        if (branchOverrideRef?.current?.isBranchActive) {
+          branchOverrideRef.current.first();
+        } else {
+          handleStepFirst();
+        }
       } else if (e.key === 'End') {
         e.preventDefault();
-        handleStepLast();
+        if (branchOverrideRef?.current?.isBranchActive) {
+          branchOverrideRef.current.last();
+        } else {
+          handleStepLast();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleStepPrev, handleStepNext, handleStepFirst, handleStepLast]);
+  }, [handleStepPrev, handleStepNext, handleStepFirst, handleStepLast, branchOverrideRef]);
 
   return {
     reviewStep,

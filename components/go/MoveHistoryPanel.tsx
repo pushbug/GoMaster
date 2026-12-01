@@ -70,9 +70,9 @@ export const MoveHistoryPanel: React.FC<MoveHistoryPanelProps> = ({
       <div
         ref={isActive ? activeMoveRef : null}
         onClick={() => onSelectStep?.(move.moveNumber)}
-        className={`flex-1 flex items-center justify-between px-2 py-1.5 rounded-lg border transition-all cursor-pointer ${
+        className={`flex-1 flex items-center justify-between px-2 py-1.5 rounded-lg border transition-colors cursor-pointer ${
           isActive
-            ? 'bg-amber-500/15 border-amber-500/60 text-amber-200 font-bold shadow-sm'
+            ? 'bg-amber-500/15 border-amber-500/60 text-amber-200 font-bold'
             : 'bg-zinc-950/40 border-zinc-800/40 hover:bg-zinc-800/80 hover:border-zinc-700/60 text-zinc-300'
         }`}
         title={`ตาเดิน #${move.moveNumber} (${coordStr}) — คลิกเพื่อดูย้อนหลัง`}
@@ -88,8 +88,8 @@ export const MoveHistoryPanel: React.FC<MoveHistoryPanelProps> = ({
           <div
             className={`w-2.5 h-2.5 rounded-full shrink-0 border ${
               isBlack
-                ? 'bg-zinc-950 border-zinc-500 shadow-sm'
-                : 'bg-zinc-100 border-zinc-400 shadow-sm'
+                ? 'bg-zinc-950 border-zinc-500'
+                : 'bg-zinc-100 border-zinc-400'
             }`}
           />
           <span
@@ -135,7 +135,7 @@ export const MoveHistoryPanel: React.FC<MoveHistoryPanelProps> = ({
 
   return (
     <div
-      className={`flex flex-col rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-100 shadow-xl overflow-hidden ${className}`}
+      className={`flex flex-col rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 overflow-hidden ${className}`}
       data-testid="move-history-panel"
     >
       {/* Panel Top Title */}

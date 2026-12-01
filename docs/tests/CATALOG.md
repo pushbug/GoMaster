@@ -95,5 +95,22 @@
 | `UI-COLLAPSE-01` | Collapsible sidebar layout column calculation and Candidate move/PV preview suppression | `tests/components/zen-mode.test.ts` | Tier 2 |
 | `TOOL-PORT-01` | Configures and validates default dev and launcher port 3500 across scripts | `tests/scripts/port-configuration.test.ts` | Tier 2 |
 | `TOOL-CMD-01` | Validates .audit command gate prefixes, alias compatibility, and skill synchronization parity | `tests/scripts/command-gate.test.ts` | Tier 2 |
+| `UI-FLAT-HEADER-01` | Validates flat header layout, KataGo status under logo, icon-only sidebar toggle, and 3-dots menu | `tests/components/app-header.test.ts` | Tier 2 |
+| `REV-TREE-01` | Pure timeline branching, Ko/captures inheritance, sub-branching, and 2D SVG tree layout coordinates | `tests/go/timeline.test.ts` | Tier 1 |
+| `REV-FORK-01` | Auto-fork on review/post-game board click, Main analysis/dead-stone preservation, and branch analysis cache | `tests/hooks/use-timeline-branches.test.ts` | Tier 2 |
+| `REV-NAV-01` | Branch step forward/backward navigation, boundary clamping, and Return to Main timeline switching | `tests/hooks/use-timeline-branches.test.ts` | Tier 2 |
+| `UI-TREE-01` | TimelineTreePanel SVG graph rendering, active ring highlight, branch badges, and action controls | `tests/components/timeline-tree-panel.test.ts` | Tier 2 |
+| `CORE-SGF-TREE-01` | SGF FF[4] tree parser nested variations, AB/AW/PL setup stones, point rectangles, escapes, and metadata | `tests/go/sgf.test.ts` | Tier 1 |
+| `CORE-SGF-SEC-01` | SGF parser AppSec guards: 2MB cap, balanced brackets, max depth/nodes, and comment sanitization | `tests/go/sgf.test.ts` | Tier 1 |
+| `CORE-SETUP-01` | Setup game state initialization and initialStones preservation across handicap, replay, and branches | `tests/go/setup.test.ts` | Tier 1 |
+| `ENG-INIT-01` | KataGo validator & mock engine initialStones/initialPlayer deduplication, bounds, and reconstruction | `tests/engine/katago-bridge.test.ts` | Tier 2 |
+| `UI-MARKER-01` | Canvas geometric and label board markers (triangle, square, circle, cross, label, correct, wrong) | `tests/go/board-renderer.test.ts` | Tier 2 |
+| `HOOK-TIMELINE-01` | useBoardTimeline scenario loading, initialStones preservation, and isolation from bot/storage side effects | `tests/hooks/use-board-timeline.test.ts` | Tier 2 |
+| `PRO-DATA-01` | Curated Pro/AI Kifu catalog SGFs replay cleanly via loadSgfScenario with sanitized metadata | `tests/pro-games/catalog.test.ts` | Tier 1 |
+| `PRO-UI-01` | ProGameSelectorPanel category filtering, game selection, and result badge rendering | `tests/components/pro-games.test.ts` | Tier 2 |
+| `PRO-NAV-01` | AppHeader navigation links between Play (/) and Pro Games (/pro-games) | `tests/components/app-header.test.ts` | Tier 2 |
+| `PRO-PAGE-01` | ProGamesWorkspace renders board, selector, timeline tree, and triggers zero auto-KataGo calls | `tests/components/pro-games.test.ts` | Tier 2 |
+| `PRO-DATA-02` | Complete historical full-game Pro/AI kifu records (including 200+ move classics across categories) replay cleanly with captures, Ko, and key-move Thai comments | `tests/pro-games/catalog.test.ts` | Tier 1 |
+| `PRO-UI-02` | ProGamesWorkspace initializes full 0..N replay snapshots on mount and ProGameSelectorPanel displays move-count badge | `tests/components/pro-games.test.ts` | Tier 2 |
 
 

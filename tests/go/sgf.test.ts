@@ -159,4 +159,81 @@ describe('SGF Parser & Serializer Edge Cases (RULE-SGF-02)', () => {
       expect(sgf).toContain(';W[]');
     });
   });
+
+  describe('SGF Tree Parser & Setup Tags (CORE-SGF-TREE-01)', () => {
+    it('parses nested variations, metadata, and escaped comments without flattening branches', async () => {
+      const { parseSgfTree } = await import('../../lib/go/sgf');
+      const sgf = `(;GM[1]FF[4]SZ[19]KM[7.5]PB[AlphaGo]BR[9p]PW[Lee Sedol]WR[9p]RE[W+R]DT[2016-03-13]EV[Google DeepMind Challenge]
+        ;B[pd]C[Opening \\[4-4\\] corner]
+        (;W[dp];B[pp])
+        (;W[dd];B[pq]N[Ear-reddening]))`;
+
+      const parsed = parseSgfTree(sgf);
+      expect(parsed.success).toBe(true);
+      expect(parsed.metadata?.playerBlack).toBe('AlphaGo');
+      expect(parsed.metadata?.playerWhite).toBe('Lee Sedol');
+      expect(parsed.metadata?.result).toBe('W+R');
+      expect(parsed.metadata?.komi).toBe(7.5);
+
+      const move1 = parsed.root?.children[0];
+      expect(move1?.comment).toBe('Opening [4-4] corner');
+      expect(move1?.children.length).toBe(2);
+      expect(move1?.children[0].move?.point).toEqual({ x: 3, y: 15 }); // dp
+      expect(move1?.children[1].move?.point).toEqual({ x: 3, y: 3 });  // dd
+      expect(move1?.children[1].children[0].nodeName).toBe('Ear-reddening');
+
+      // importFromSgf should replay only main line (child 0: pd -> dp -> pp), not dd/pq
+      const imported = importFromSgf(sgf);
+      expect(imported.success).toBe(true);
+      expect(imported.state!.history.length).toBe(3);
+      expect(imported.state!.board[3][3]).toBe(EMPTY);
+      expect(imported.state!.board[15][15]).toBe(BLACK); // pp
+    });
+
+    it('parses AB/AW multi-value lists, point rectangles, PL turn, and markers', async () => {
+      const { parseSgfTree } = await import('../../lib/go/sgf');
+      const sgf = `(;GM[1]FF[4]SZ[9]PL[W]AB[aa][ba]AW[ca:cb]TR[da]LB[ea:A];W[db])`;
+
+      const parsed = parseSgfTree(sgf);
+      expect(parsed.success).toBe(true);
+      expect(parsed.metadata?.initialTurn).toBe(WHITE);
+      expect(parsed.root?.addBlack).toEqual([
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+      ]);
+      expect(parsed.root?.addWhite).toEqual([
+        { x: 2, y: 0 },
+        { x: 2, y: 1 },
+      ]);
+      expect(parsed.root?.markers).toEqual([
+        { type: 'triangle', point: { x: 3, y: 0 } },
+        { type: 'label', point: { x: 4, y: 0 }, label: 'A' },
+      ]);
+    });
+  });
+
+  describe('SGF AppSec Guards (CORE-SGF-SEC-01)', () => {
+    it('rejects SGF files exceeding 2MB, unbalanced brackets, or excessive nesting depth', async () => {
+      const { parseSgfTree, MAX_SGF_BYTES, MAX_SGF_DEPTH } = await import('../../lib/go/sgf');
+
+      const oversized = `(;SZ[19]C[${'a'.repeat(MAX_SGF_BYTES + 10)}])`;
+      expect(parseSgfTree(oversized).success).toBe(false);
+
+      expect(parseSgfTree('(;SZ[19];B[pd]').success).toBe(false);
+      expect(parseSgfTree('(;SZ[19];B[pd]))').success).toBe(false);
+
+      const tooDeep = `${'('.repeat(MAX_SGF_DEPTH + 2)};SZ[19]${')'.repeat(MAX_SGF_DEPTH + 2)}`;
+      expect(parseSgfTree(tooDeep).success).toBe(false);
+    });
+
+    it('sanitizes HTML/script tags from SGF comments and metadata', async () => {
+      const { parseSgfTree } = await import('../../lib/go/sgf');
+      const sgf = `(;SZ[19]PB[<script>alert(1)</script>Shusaku];B[pd]C[<b>Good</b> move])`;
+      const parsed = parseSgfTree(sgf);
+
+      expect(parsed.success).toBe(true);
+      expect(parsed.metadata?.playerBlack).toBe('alert(1)Shusaku');
+      expect(parsed.root?.children[0].comment).toBe('Good move');
+    });
+  });
 });

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stringToPoint } from '@/lib/go/board';
-import { buildVariationSteps, renderGoBoard, VariationStep } from '@/lib/go/board-renderer';
+import { BoardMarker, buildVariationSteps, renderGoBoard, VariationStep } from '@/lib/go/board-renderer';
 import { HeatmapMode } from '@/lib/go/history-analysis';
 import { validateMove } from '@/lib/go/rules';
 import { EMPTY, GameState, Point } from '@/lib/go/types';
@@ -21,6 +21,7 @@ interface GoBoardProps {
   previewPvCoords?: string[] | null;
   variationPreview?: VariationStep[] | null;
   deadStoneKeys?: Set<string> | null;
+  markers?: BoardMarker[] | null;
   className?: string;
 }
 
@@ -38,6 +39,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
   previewPvCoords = null,
   variationPreview = null,
   deadStoneKeys = null,
+  markers = null,
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -178,6 +180,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
       isGameOver,
       deadStoneKeys,
       variationPreview: effectiveVariation,
+      markers,
     });
   }, [
     displaySize,
@@ -193,6 +196,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
     previewPoint,
     previewPointIsValid,
     effectiveVariation,
+    markers,
     turn,
     interactive,
     showGhostStone,
@@ -279,7 +283,7 @@ export const GoBoard: React.FC<GoBoardProps> = ({
         onClick={handleClick}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="absolute max-w-full max-h-full rounded-lg shadow-xl cursor-pointer touch-none transition-shadow duration-200"
+        className="absolute max-w-full max-h-full rounded-lg cursor-pointer touch-none"
         style={{
           width: `${displaySize}px`,
           height: `${displaySize}px`,

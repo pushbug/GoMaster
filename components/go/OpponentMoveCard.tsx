@@ -43,7 +43,7 @@ export const OpponentMoveCard: React.FC<OpponentMoveCardProps> = ({
 
   return (
     <div
-      className={`p-3.5 sm:p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 text-zinc-200 shadow-xl flex flex-col gap-2.5 min-h-[145px] ${className}`}
+      className={`p-3.5 sm:p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 flex flex-col gap-2.5 min-h-[145px] ${className}`}
       data-testid="opponent-move-card"
     >
       {/* Header */}
@@ -78,7 +78,7 @@ export const OpponentMoveCard: React.FC<OpponentMoveCardProps> = ({
             <div className="flex items-center gap-2">
               {/* Stone Color Token */}
               <div
-                className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs border shadow-xs ${
+                className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs border ${
                   lastMoveColor === BLACK
                     ? 'bg-zinc-950 text-zinc-100 border-zinc-700'
                     : 'bg-zinc-100 text-zinc-950 border-zinc-300'

@@ -31,10 +31,17 @@ export interface MoveRecord {
   boardHash: string;
 }
 
+export interface InitialStone {
+  color: PlayerColor;
+  point: Point;
+}
+
 export interface GameState {
   board: Stone[][]; // board[y][x]
   boardSize: BoardSize;
   turn: PlayerColor;
+  initialStones?: InitialStone[];
+  initialTurn?: PlayerColor;
   captures: {
     black: number; // White stones captured by Black
     white: number; // Black stones captured by White
@@ -59,6 +66,8 @@ export interface ReplaySnapshot {
   boardSize: BoardSize;
   moveNumber: number;
   turn: PlayerColor;
+  initialStones?: InitialStone[];
+  initialTurn?: PlayerColor;
   captures: GameState['captures'];
   koPoint: Point | null;
   lastMove: Point | null;

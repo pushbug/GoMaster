@@ -25,6 +25,9 @@ function createMockContext() {
     beginPath: vi.fn((...args: any[]) => {
       calls.push({ method: 'beginPath', args });
     }),
+    closePath: vi.fn((...args: any[]) => {
+      calls.push({ method: 'closePath', args });
+    }),
     arc: vi.fn((...args: any[]) => {
       calls.push({ method: 'arc', args });
     }),
@@ -286,6 +289,43 @@ describe('Go Board Renderer (UI-BOARD-BORDER-01, UI-BOARD-CLEAN-01)', () => {
         .map(c => String(c.args[0]));
 
       expect(textCalls).toContain('1');
+    });
+  });
+
+  describe('Geometric & Label Board Markers (UI-MARKER-01)', () => {
+    it('renders triangle, square, circle, cross, label, correct, and wrong markers on canvas', async () => {
+      const { drawBoardMarkers } = await import('../../lib/go/board-markers');
+      const ctx = createMockContext();
+      const board = Array.from({ length: 19 }, () => Array(19).fill(EMPTY));
+      board[3][3] = BLACK;
+
+      drawBoardMarkers(
+        ctx,
+        [
+          { point: { x: 3, y: 3 }, type: 'triangle' },
+          { point: { x: 4, y: 3 }, type: 'square' },
+          { point: { x: 5, y: 3 }, type: 'circle' },
+          { point: { x: 6, y: 3 }, type: 'cross' },
+          { point: { x: 7, y: 3 }, type: 'label', label: 'A' },
+          { point: { x: 8, y: 3 }, type: 'correct' },
+          { point: { x: 9, y: 3 }, type: 'wrong' },
+        ],
+        board,
+        19,
+        30,
+        30,
+        14,
+        'wood'
+      );
+
+      expect(ctx.strokeRect).toHaveBeenCalled();
+      expect(ctx.arc).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalled();
+      expect(ctx.lineTo).toHaveBeenCalled();
+      const textCalls = ctx.calls
+        .filter(c => c.method === 'fillText')
+        .map(c => String(c.args[0]));
+      expect(textCalls).toContain('A');
     });
   });
 });

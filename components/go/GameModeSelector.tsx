@@ -35,7 +35,7 @@ export const GameModeSelector: React.FC<GameModeSelectorProps> = ({
 
   return (
     <div
-      className={`flex flex-col gap-3 p-4 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-100 shadow-xl ${className}`}
+      className={`flex flex-col gap-3 p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 ${className}`}
     >
       {/* 1. Mode Switcher (Self-Study vs Play AI) */}
       <div className="flex items-center justify-between pb-2 border-b border-zinc-800/80">
@@ -54,9 +54,9 @@ export const GameModeSelector: React.FC<GameModeSelectorProps> = ({
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={() => onChangeMode('self-study')}
-          className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
+          className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg border text-xs font-semibold transition-colors ${
             gameMode === 'self-study'
-              ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-md shadow-amber-500/10'
+              ? 'bg-amber-500 text-zinc-950 border-amber-400'
               : 'bg-zinc-950/60 text-zinc-400 border-zinc-800 hover:text-zinc-200'
           }`}
         >
@@ -66,9 +66,9 @@ export const GameModeSelector: React.FC<GameModeSelectorProps> = ({
 
         <button
           onClick={() => onChangeMode('vs-ai')}
-          className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
+          className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg border text-xs font-semibold transition-colors ${
             gameMode === 'vs-ai'
-              ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-md shadow-amber-500/10'
+              ? 'bg-amber-500 text-zinc-950 border-amber-400'
               : 'bg-zinc-950/60 text-zinc-400 border-zinc-800 hover:text-zinc-200'
           }`}
         >

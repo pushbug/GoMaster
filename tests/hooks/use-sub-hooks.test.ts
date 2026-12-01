@@ -108,6 +108,33 @@ describe('Hook Decomposition & Sub-hooks (HOOK-DEAD-01, HOOK-ANALYSIS-01, HOOK-B
       // But canvas keys are suppressed during historical move replay
       expect(capturedState!.effectiveDeadStoneKeys).toBeNull();
     });
+
+    it('suppresses dead stone keys when inspecting a variation branch', () => {
+      let capturedState: ReturnType<typeof useDeadStonesDetection> | null = null;
+      function TestHarness() {
+        const state = {
+          ...createInitialGameState(9),
+          isGameOver: true,
+          winner: BLACK,
+        };
+        state.board[0][0] = WHITE;
+        const ownershipGrid = Array(9).fill(null).map(() => Array(9).fill(1.0));
+
+        capturedState = useDeadStonesDetection({
+          gameState: state,
+          analysis: makeMockAnalysis({ ownershipGrid }),
+          isReviewing: false,
+          reviewStep: null,
+          historyLength: 10,
+          isBranchActive: true,
+        });
+        return React.createElement('div', null, 'harness');
+      }
+
+      renderToString(React.createElement(TestHarness));
+      expect(capturedState).not.toBeNull();
+      expect(capturedState!.effectiveDeadStoneKeys).toBeNull();
+    });
   });
 
   describe('useGameAnalysis (HOOK-ANALYSIS-01)', () => {
@@ -178,6 +205,29 @@ describe('Hook Decomposition & Sub-hooks (HOOK-DEAD-01, HOOK-ANALYSIS-01, HOOK-B
       capturedState!.resetBotTurn();
       expect(capturedState!.botTurnSeqRef.current).toBe(initialSeq + 1);
       expect(capturedState!.isAiThinkingRef.current).toBe(false);
+    });
+  });
+
+  describe('buildAnalyzeRequestPayload (ENG-INIT-01)', () => {
+    it('includes initialStones and initialPlayer for setup/handicap states', async () => {
+      const { createSetupGameState } = await import('../../lib/go/setup');
+      const { buildAnalyzeRequestPayload } = await import('../../lib/hooks/useGameAnalysis');
+      const setup = createSetupGameState({
+        boardSize: 9,
+        initialStones: [
+          { color: BLACK, point: { x: 2, y: 2 } },
+          { color: WHITE, point: { x: 6, y: 6 } },
+        ],
+        initialTurn: WHITE,
+      });
+
+      const payload = buildAnalyzeRequestPayload(setup, '1D');
+      expect(payload.boardSize).toBe(9);
+      expect(payload.initialPlayer).toBe('W');
+      expect(payload.initialStones).toEqual([
+        { color: 'B', point: { x: 2, y: 2 } },
+        { color: 'W', point: { x: 6, y: 6 } },
+      ]);
     });
   });
 });

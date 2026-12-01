@@ -30,12 +30,9 @@ export const CoachAdviceCard: React.FC<CoachAdviceCardProps> = ({
 }) => {
   return (
     <div
-      className={`p-4 rounded-2xl bg-linear-to-b from-zinc-900 to-zinc-900/90 border border-zinc-800 text-zinc-200 shadow-xl flex flex-col gap-3 relative overflow-hidden min-h-[220px] ${className}`}
+      className={`p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 flex flex-col gap-3 relative min-h-[220px] ${className}`}
       data-testid="coach-advice-card"
     >
-      {/* Decorative gradient glow */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
-
       {/* Header */}
       <div className="flex items-center justify-between text-sm pb-1.5 border-b border-zinc-800/80">
         <div className="flex items-center gap-2 font-bold tracking-wider text-amber-400 uppercase">

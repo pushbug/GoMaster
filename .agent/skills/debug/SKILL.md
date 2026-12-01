@@ -12,8 +12,7 @@ invocation_type: hybrid-invoked
 
 ## OUTPUT
 
-- **Layer 1 (ไทย):** symptom + root cause plain language (1–3 sentences). Unproven = say so, stop.
-- **Layer 2 [for AI]:** `file:line`, trace path, fix scope. Only after `[ยืนยันแล้ว]`.
+- **สรุป (ไทย):** symptom + root cause plain language (1–3 sentences). Unproven = say so, stop.
 
 ## GUARDRAILS
 

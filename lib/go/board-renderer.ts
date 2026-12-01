@@ -1,6 +1,10 @@
 import { COLUMN_LETTERS, getStarPoints, stringToPoint } from './board';
+import { BoardMarker, drawBoardMarkers } from './board-markers';
 import { HeatmapMode } from './history-analysis';
 import { BLACK, BoardSize, EMPTY, Point, Stone, WHITE } from './types';
+
+export type { BoardMarker, BoardMarkerType } from './board-markers';
+export { drawBoardMarkers } from './board-markers';
 
 export interface BoardThemeColors {
   background: string;
@@ -39,6 +43,7 @@ export interface BoardRenderParams {
   isGameOver: boolean;
   deadStoneKeys?: Set<string> | null;
   variationPreview?: VariationStep[] | null;
+  markers?: BoardMarker[] | null;
 }
 
 /**
@@ -459,6 +464,7 @@ export function renderGoBoard(params: BoardRenderParams): void {
     isGameOver,
     deadStoneKeys,
     variationPreview,
+    markers,
   } = params;
 
   ctx.clearRect(0, 0, displaySize * dpr, displaySize * dpr);
@@ -485,6 +491,20 @@ export function renderGoBoard(params: BoardRenderParams): void {
   // 6. Last Move Marker
   if (lastMove) {
     drawLastMoveMarker(ctx, lastMove, board, coordMargin, cellSize, stoneRadius);
+  }
+
+  // 6b. Geometric & Label Markers (SGF / Tsumego / Positional)
+  if (markers && markers.length > 0) {
+    drawBoardMarkers(
+      ctx,
+      markers,
+      board,
+      boardSize,
+      coordMargin,
+      cellSize,
+      stoneRadius,
+      boardTheme
+    );
   }
 
   // 7. Variation Sequence Preview (PV Ghost Stones with numbers)

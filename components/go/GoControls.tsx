@@ -16,11 +16,12 @@ import {
 
 interface GoControlsProps {
   gameState: GameState;
-  onPass: () => void;
-  onResign: () => void;
-  onUndo: () => void;
+  onPass?: () => void;
+  onResign?: () => void;
+  onUndo?: () => void;
   onOpenNewGame?: () => void;
   onOpenVictoryModal?: () => void;
+  hideMatchActions?: boolean;
   isAiThinking?: boolean;
   className?: string;
 
@@ -37,6 +38,12 @@ interface GoControlsProps {
   onStepFirst?: () => void;
   onStepLast?: () => void;
   onReturnToLive?: () => void;
+
+  // Timeline Branch Props
+  isBranchActive?: boolean;
+  branchStep?: number;
+  branchTotalMoves?: number;
+  branchForkMoveNumber?: number;
 }
 
 export const GoControls: React.FC<GoControlsProps> = ({
@@ -46,6 +53,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
   onUndo,
   onOpenNewGame,
   onOpenVictoryModal,
+  hideMatchActions = false,
   isAiThinking = false,
   className = '',
   heatmapMode = 'none',
@@ -58,12 +66,26 @@ export const GoControls: React.FC<GoControlsProps> = ({
   onStepFirst,
   onStepLast,
   onReturnToLive,
+  isBranchActive = false,
+  branchStep = 0,
+  branchTotalMoves = 0,
+  branchForkMoveNumber = 0,
 }) => {
-  const { history, isGameOver, winner, resignReason } = gameState;
-  const totalMoves = history.length;
-  const currentStepNum = reviewStep === null ? totalMoves : reviewStep;
-  const isAtFirst = totalMoves === 0 || reviewStep === 0;
-  const isAtLiveHead = reviewStep === null;
+  const { history, isGameOver } = gameState;
+  const totalMoves = isBranchActive
+    ? branchForkMoveNumber + branchTotalMoves
+    : history.length;
+  const currentStepNum = isBranchActive
+    ? branchForkMoveNumber + branchStep
+    : reviewStep === null
+    ? totalMoves
+    : reviewStep;
+  const isAtFirst = isBranchActive
+    ? branchStep <= 0
+    : totalMoves === 0 || reviewStep === 0;
+  const isAtLiveHead = isBranchActive
+    ? branchStep >= branchTotalMoves
+    : reviewStep === null;
 
   const handleHeatmapModeClick = (mode: HeatmapMode) => {
     const nextMode = heatmapMode === mode ? 'none' : mode;
@@ -76,7 +98,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
 
   return (
     <div
-      className={`w-full flex flex-col gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800 text-zinc-100 shadow-xl ${className}`}
+      className={`w-full flex flex-col gap-2.5 p-3 sm:p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-100 ${className}`}
     >
       {/* Main Controls Row: [Replay Navigation] [Heatmap Toggle] [In-Game Actions] */}
       <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5">
@@ -112,14 +134,18 @@ export const GoControls: React.FC<GoControlsProps> = ({
           >
             <span
               className={`font-bold ${
-                isReviewing ? 'text-amber-400' : 'text-zinc-200'
+                isBranchActive || isReviewing ? 'text-amber-400' : 'text-zinc-200'
               }`}
             >
               #{currentStepNum}
             </span>
             <span className="text-zinc-600">/</span>
             <span className="text-zinc-400">{totalMoves}</span>
-            {isReviewing ? (
+            {isBranchActive ? (
+              <span className="ml-1 text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-sans font-medium">
+                ทางแยก
+              </span>
+            ) : isReviewing ? (
               <span className="ml-1 text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-sans font-medium">
                 ดูย้อน
               </span>
@@ -159,7 +185,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
           {(onSelectHeatmapMode || onToggleHeatmap) && (
             <div
               data-testid="toggle-heatmap-mode"
-              className="flex items-center p-0.5 rounded-xl bg-zinc-950/70 border border-zinc-800 shrink-0 text-xs font-semibold shadow-xs"
+              className="flex items-center p-0.5 rounded-lg bg-zinc-950 border border-zinc-800 shrink-0 text-xs font-semibold"
               title="เปิด/ปิด Heatmap อาณาเขต: All (ทั้งหมด), ดำ, ขาว (กดซ้ำเพื่อปิด)"
             >
               <button
@@ -168,7 +194,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
                 data-testid="btn-heatmap-all"
                 className={`px-2.5 py-1.5 rounded-lg transition-all active:scale-95 flex items-center justify-center cursor-pointer ${
                   heatmapMode === 'both'
-                    ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/50 shadow-xs'
+                    ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/50'
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent'
                 }`}
                 title="แสดงพื้นที่ Heatmap ทั้งหมด (คลิกซ้ำเพื่อปิด)"
@@ -181,7 +207,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
                 data-testid="btn-heatmap-black"
                 className={`px-2.5 py-1.5 rounded-lg transition-all active:scale-95 flex items-center justify-center gap-1 cursor-pointer ${
                   heatmapMode === 'black'
-                    ? 'bg-zinc-800 text-zinc-100 font-bold border border-zinc-600 shadow-xs ring-1 ring-zinc-500/30'
+                    ? 'bg-zinc-800 text-zinc-100 font-bold border border-zinc-600 ring-1 ring-zinc-500/30'
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent'
                 }`}
                 title="แสดงเฉพาะพื้นที่หมากดำ (คลิกซ้ำเพื่อปิด)"
@@ -195,7 +221,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
                 data-testid="btn-heatmap-white"
                 className={`px-2.5 py-1.5 rounded-lg transition-all active:scale-95 flex items-center justify-center gap-1 cursor-pointer ${
                   heatmapMode === 'white'
-                    ? 'bg-zinc-100 text-zinc-950 font-bold border border-zinc-300 shadow-xs ring-1 ring-zinc-400/40'
+                    ? 'bg-zinc-100 text-zinc-950 font-bold border border-zinc-300 ring-1 ring-zinc-400/40'
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 border border-transparent'
                 }`}
                 title="แสดงเฉพาะพื้นที่หมากขาว (คลิกซ้ำเพื่อปิด)"
@@ -206,7 +232,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
             </div>
           )}
 
-          {isGameOver ? (
+          {hideMatchActions ? null : isGameOver ? (
             <>
               {onOpenVictoryModal && (
                 <button
@@ -223,7 +249,7 @@ export const GoControls: React.FC<GoControlsProps> = ({
                   type="button"
                   onClick={onOpenNewGame}
                   data-testid="btn-new-game"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 text-zinc-950 font-bold hover:bg-amber-400 transition-colors"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>เริ่มเกมใหม่</span>
@@ -235,9 +261,9 @@ export const GoControls: React.FC<GoControlsProps> = ({
           {/* Undo */}
           <button
             onClick={onUndo}
-            disabled={totalMoves === 0 || isGameOver || isAiThinking || isReviewing}
+            disabled={totalMoves === 0 || isGameOver || isAiThinking || isReviewing || isBranchActive}
             data-testid="btn-undo"
-            className="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700/90 border border-zinc-700/60 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shadow-sm shrink-0"
+            className="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shrink-0"
             title="ย้อนการเดินหมากตาที่แล้ว (Undo)"
           >
             <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
@@ -247,10 +273,10 @@ export const GoControls: React.FC<GoControlsProps> = ({
           {/* Pass */}
           <button
             onClick={onPass}
-            disabled={isGameOver || isAiThinking || isReviewing}
+            disabled={isGameOver || isAiThinking || isReviewing || isBranchActive}
             data-testid="btn-pass"
-            className="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700/90 border border-zinc-700/60 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shadow-sm shrink-0"
-            title={isReviewing ? 'ต้องกลับสู่ตาปัจจุบันก่อนจึงจะผ่านได้' : 'สละสิทธิ์การวางหมากในตานี้ (Pass)'}
+            className="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/60 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shrink-0"
+            title={isReviewing || isBranchActive ? 'ต้องกลับสู่ตาปัจจุบันก่อนจึงจะผ่านได้' : 'สละสิทธิ์การวางหมากในตานี้ (Pass)'}
           >
             <SkipForward className="w-3.5 h-3.5 text-zinc-400" />
             <span>ผ่าน</span>
@@ -259,10 +285,10 @@ export const GoControls: React.FC<GoControlsProps> = ({
           {/* Resign */}
           <button
             onClick={onResign}
-            disabled={isGameOver || isAiThinking || isReviewing}
+            disabled={isGameOver || isAiThinking || isReviewing || isBranchActive}
             data-testid="btn-resign"
-            className="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-xl bg-red-950/40 hover:bg-red-900/60 border border-red-800/40 text-red-300 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shadow-sm shrink-0"
-            title={isReviewing ? 'ต้องกลับสู่ตาปัจจุบันก่อนจึงจะยอมแพ้ได้' : 'ยอมแพ้ในเกมนี้ (Resign)'}
+            className="flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-lg bg-red-950/40 hover:bg-red-900/60 border border-red-800/40 text-red-300 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shrink-0"
+            title={isReviewing || isBranchActive ? 'ต้องกลับสู่ตาปัจจุบันก่อนจึงจะยอมแพ้ได้' : 'ยอมแพ้ในเกมนี้ (Resign)'}
           >
             <Flag className="w-3.5 h-3.5 text-red-400" />
             <span>ยอมแพ้</span>

@@ -56,5 +56,4 @@ invocation_type: user-invoked
 
 ## OUTPUT
 
-- **Layer 1 (ไทย):** what changed + why (≤3 lines). End with "step X/Y" progress.
-- **Layer 2 [for AI]:** English summary + surgical code block.
+- **สรุป (ไทย):** what changed + why (≤3 lines). End with "step X/Y" progress.

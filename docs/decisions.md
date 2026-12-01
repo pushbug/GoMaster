@@ -66,5 +66,22 @@
   4. Migrate skill directories to `audit/SKILL.md` in both `.agent/skills/` and `.agent/.cursor/skills/` maintaining 1:1 parity under the SKILL SYNC rule.
 - **Consequences:** Eliminates local development port collisions on 3000/3001, simplifies developer ergonomics with `.audit`, preserves workflow backwards compatibility, and passes all 225 unit/component tests.
 
+### ADR 011: Core Refactor Prerequisite (SGF Tree Parser, InitialStones Contract, Canvas Markers & Timeline Hook Extraction)
+- **Context:** Upcoming training modes (`/pro-games`, `/positional`, `/tsumego`) require nested SGF variation trees, arbitrary `AB`/`AW`/`PL` board setups, board annotations, and a board/timeline hook decoupled from `vs-ai` bot turns and `localStorage` match saving.
+- **Decision:**
+  1. Implement an iterative character-scanner SGF FF[4] tree parser (`lib/go/sgf-tree.ts`) with 2MB/depth/node AppSec guards and plain-text comment sanitization, re-exported via `lib/go/sgf.ts`.
+  2. Add `initialStones` and `initialTurn` across `GameState`, `ReplaySnapshot`, `lib/go/setup.ts`, `lib/go/rules.ts`, `lib/go/replay.ts`, `lib/go/timeline.ts`, and `/api/analyze` (`lib/engine/validator.ts`, `lib/engine/mock-engine.ts`, `lib/hooks/useGameAnalysis.ts`).
+  3. Add geometric and label Canvas markers (`lib/go/board-markers.ts`) wired into `GoBoard`.
+  4. Extract `lib/hooks/useBoardTimeline.ts` for shared board/replay/branching/scenario loading and refactor `lib/hooks/useGoGame.ts` to compose it.
+- **Consequences:** All 3 upcoming modes share one rule-safe core without bloating existing files, while `npm test` remains 100% passing (262/262 tests).
+
+### ADR 012: Pro Games Archive (`/pro-games`) Full-Game 200+ Move Kifu & Initial Snapshot Reconstruction
+- **Context:** Initial `/pro-games` catalog entries held only opening excerpts (14–31 moves) and `ProGamesWorkspace` relied on a post-mount `useEffect` without reconstructing `0..N` snapshots on initial load.
+- **Decision:**
+  1. Replace abbreviated excerpts in `data/pro-games/catalog.json` with verified complete historical SGFs (AlphaGo vs Lee Sedol 2016 G1/G2/G4/G5, Honinbo Shusaku 1846 Ear-Reddening 325 moves & 1853 vs Ota Yuzo 225 moves, Go Seigen vs Honinbo Shusai 1933 252 moves, Cho Hunhyun vs Lee Changho 1996 261 moves) with `moveCount` metadata and Thai turning-point `C[...]` comments.
+  2. Add `initialBaseState` and `initialReviewStep` to `useBoardTimeline` / `useReplayNavigation` so `ProGamesWorkspace` builds full `0..N` replay snapshots at Move #0 on first render without SSR/hydration flash.
+  3. Surface `pro-game-moves-badge` on `ProGameSelectorPanel` with `min-w-0` / `shrink-0` overflow guards.
+- **Consequences:** Players can study complete historical games from Move #0 to conclusion with zero automatic KataGo calls and 100% passing tests (273/273).
+
 
 

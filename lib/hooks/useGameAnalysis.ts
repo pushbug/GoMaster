@@ -1,9 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CoachAdviceResponse } from '../coach/gemini-coach';
 import { getRankConfig, Rank } from '../engine/difficulty';
-import { EngineAnalysisResult } from '../engine/types';
+import { AnalyzeApiRequest, EngineAnalysisResult } from '../engine/types';
 import { pointToString } from '../go/board';
 import { BLACK, GameState } from '../go/types';
+
+export function buildAnalyzeRequestPayload(state: GameState, rank: Rank): AnalyzeApiRequest {
+  const movesPayload = state.history.map(m => ({
+    color: m.color === BLACK ? ('B' as const) : ('W' as const),
+    point: m.point,
+  }));
+
+  const initialStonesPayload =
+    state.initialStones && state.initialStones.length > 0
+      ? state.initialStones.map(s => ({
+          color: s.color === BLACK ? ('B' as const) : ('W' as const),
+          point: s.point,
+        }))
+      : undefined;
+
+  const initialPlayer =
+    state.initialTurn !== undefined
+      ? (state.initialTurn === BLACK ? ('B' as const) : ('W' as const))
+      : initialStonesPayload
+      ? (state.turn === BLACK ? ('B' as const) : ('W' as const))
+      : undefined;
+
+  const rankConfig = getRankConfig(rank);
+
+  return {
+    boardSize: state.boardSize,
+    moves: movesPayload,
+    ...(initialStonesPayload ? { initialStones: initialStonesPayload } : {}),
+    ...(initialPlayer ? { initialPlayer } : {}),
+    maxVisits: rankConfig.maxVisits,
+  };
+}
 
 export interface UseGameAnalysisOptions {
   playerColor: 'B' | 'W';
@@ -156,22 +188,13 @@ export function useGameAnalysis(options: UseGameAnalysisOptions): UseGameAnalysi
       const controller = new AbortController();
       analysisControllerRef.current = controller;
       try {
-        const movesPayload = state.history.map(m => ({
-          color: m.color === BLACK ? ('B' as const) : ('W' as const),
-          point: m.point,
-        }));
-
-        const rankConfig = getRankConfig(rank);
+        const payload = buildAnalyzeRequestPayload(state, rank);
 
         const response = await fetch('/api/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
-          body: JSON.stringify({
-            boardSize: state.boardSize,
-            moves: movesPayload,
-            maxVisits: rankConfig.maxVisits,
-          }),
+          body: JSON.stringify(payload),
         });
 
         if (!response.ok) return null;

@@ -12,6 +12,7 @@ import { getHandicapPoints, NewGameConfig, NewGameModal } from '@/components/go/
 import { VictoryModal } from '@/components/go/VictoryModal';
 import { pointToString } from '@/lib/go/board';
 import { calculateMoveScoreDelta, getNextHeatmapMode, HeatmapMode } from '@/lib/go/history-analysis';
+import { buildCompositeScoreLeadHistory, normalizePlayableState } from '@/lib/go/timeline';
 import { useGoGame } from '@/lib/hooks/useGoGame';
 
 export default function HomePage() {
@@ -33,12 +34,24 @@ export default function HomePage() {
     displayGameState,
     reviewStep,
     isReviewing,
+    branches,
+    activeBranchId,
+    activeBranch,
+    isBranchActive,
+    branchStep,
+    isBranchAiReplying,
+    activeWinrateHistory,
+    activeScoreLeadHistory,
     handleStepPrev,
     handleStepNext,
     handleStepFirst,
     handleStepLast,
     handleReturnToLive,
     handleSelectStep,
+    handleSelectTreeNode,
+    handleReturnToMain,
+    handleBotReplyInBranch,
+    handleClearBranches,
     gameMode,
     setGameMode,
     selectedRank,
@@ -97,23 +110,46 @@ export default function HomePage() {
     [gameState.boardSize, gameMode, playerColor, selectedRank, handicap, komi, boardTheme, soundEnabled]
   );
 
-  // Synchronize EvaluationBar during replay review vs live game
-  const isReplayActive = isReviewing && reviewStep !== null;
+  // Synchronize EvaluationBar and board interaction across live, review, and branched timelines
+  const isReplayActive = !isBranchActive && isReviewing && reviewStep !== null;
   const clampedReviewIndex = isReplayActive
     ? Math.min(Math.max(0, reviewStep), Math.max(0, winrateHistory.length - 1))
     : 0;
 
-  const displayWinrate = isReplayActive
+  const displayWinrate = isBranchActive
+    ? (activeWinrateHistory[branchStep] ?? analysis?.winrate ?? 50.0)
+    : isReplayActive
     ? (winrateHistory[clampedReviewIndex] ?? 50.0)
     : (analysis?.winrate ?? 50.0);
 
-  const displayScoreLead = isReplayActive
+  const displayScoreLead = isBranchActive
+    ? (activeScoreLeadHistory[branchStep] ?? analysis?.scoreLead ?? 0.0)
+    : isReplayActive
     ? (scoreLeadHistory[clampedReviewIndex] ?? 0.0)
     : (analysis?.scoreLead ?? 0.0);
 
-  const displayIsGameOver = isReplayActive ? false : gameState.isGameOver;
-  const displayWinner = isReplayActive ? null : gameState.winner;
-  const displayResignReason = isReplayActive ? null : gameState.resignReason;
+  const displayIsGameOver = isBranchActive || isReplayActive ? false : gameState.isGameOver;
+  const displayWinner = isBranchActive || isReplayActive ? null : gameState.winner;
+  const displayResignReason = isBranchActive || isReplayActive ? null : gameState.resignReason;
+
+  const canPlayOnBoard = !isAiThinking && !isBranchAiReplying;
+  const boardDisplayState = useMemo(
+    () =>
+      displayGameState.isGameOver && canPlayOnBoard
+        ? normalizePlayableState(displayGameState)
+        : displayGameState,
+    [displayGameState, canPlayOnBoard]
+  );
+
+  const effectiveScoreLeadHistory = useMemo(
+    () =>
+      buildCompositeScoreLeadHistory(
+        scoreLeadHistory,
+        branches,
+        isBranchActive ? activeBranch : null
+      ),
+    [scoreLeadHistory, branches, isBranchActive, activeBranch]
+  );
 
   const lastMoveRecord = displayGameState.history.length > 0
     ? displayGameState.history[displayGameState.history.length - 1]
@@ -121,8 +157,12 @@ export default function HomePage() {
 
   const opponentScoreDelta = useMemo(() => {
     if (!lastMoveRecord) return null;
-    return calculateMoveScoreDelta(lastMoveRecord.moveNumber, lastMoveRecord.color, scoreLeadHistory);
-  }, [lastMoveRecord, scoreLeadHistory]);
+    return calculateMoveScoreDelta(
+      lastMoveRecord.moveNumber,
+      lastMoveRecord.color,
+      effectiveScoreLeadHistory
+    );
+  }, [lastMoveRecord, effectiveScoreLeadHistory]);
 
   return (
     <main className="h-dvh flex flex-col overflow-hidden bg-zinc-950 text-zinc-100">
@@ -175,13 +215,13 @@ export default function HomePage() {
               className="w-full shrink-0"
             />
 
-            {/* Center: Interactive Go Board (Displays review snapshot when reviewing, read-only) */}
+            {/* Center: Interactive Go Board (Auto-forks on click during review or post-game) */}
             <GoBoard
-              gameState={displayGameState}
+              gameState={boardDisplayState}
               onPlayMove={handlePlayMove}
-              interactive={!gameState.isGameOver && !isAiThinking && !isReviewing}
+              interactive={canPlayOnBoard}
               showCoordinates={showCoordinates}
-              showGhostStone={!isAiThinking && !isReviewing}
+              showGhostStone={canPlayOnBoard}
               soundEnabled={soundEnabled}
               boardTheme={boardTheme}
               ownershipMap={!zenMode && heatmapMode !== 'none' ? analysis?.ownershipGrid : null}
@@ -211,6 +251,10 @@ export default function HomePage() {
               onStepFirst={handleStepFirst}
               onStepLast={handleStepLast}
               onReturnToLive={handleReturnToLive}
+              isBranchActive={isBranchActive}
+              branchStep={branchStep}
+              branchTotalMoves={activeBranch?.moves.length ?? 0}
+              branchForkMoveNumber={activeBranch?.forkMoveNumber ?? 0}
               className="w-full shrink-0"
             />
           </div>
@@ -229,11 +273,11 @@ export default function HomePage() {
             isAiThinking={isAiThinking}
             gameMode={gameMode}
             selectedRank={selectedRank}
-            scoreLeadHistory={scoreLeadHistory}
+            scoreLeadHistory={effectiveScoreLeadHistory}
             reviewStep={reviewStep}
             opponentScoreDelta={opponentScoreDelta}
             previewPvCoords={previewPvCoords}
-            onRequestAdvice={() => requestCoachAdvice(gameState, analysis)}
+            onRequestAdvice={() => requestCoachAdvice(boardDisplayState, analysis)}
             onPlayMove={point => {
               setPreviewCandidateCoord(null);
               setPreviewPvCoords(null);
@@ -242,6 +286,15 @@ export default function HomePage() {
             onHoverCandidate={setPreviewCandidateCoord}
             onPreviewVariation={setPreviewPvCoords}
             onSelectHistoryStep={handleSelectStep}
+            branches={branches}
+            activeBranchId={activeBranchId}
+            branchStep={branchStep}
+            isBranchActive={isBranchActive}
+            isBranchAiReplying={isBranchAiReplying}
+            onSelectTreeNode={handleSelectTreeNode}
+            onReturnToMain={handleReturnToMain}
+            onBotReplyInBranch={handleBotReplyInBranch}
+            onClearBranches={handleClearBranches}
           />
         )}
       />

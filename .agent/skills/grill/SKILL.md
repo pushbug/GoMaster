@@ -81,13 +81,3 @@ Act as a relentless, skeptical Go Software Architect, AI Engineer, and Full-Stac
   5. [คำถามเจาะลึกมิติที่มีความเสี่ยงสูงสุด #5 (ถ้าจำเป็น)]
 - **ข้อเสนอแนะทางเลือกที่ง่ายกว่า (Simpler Alternative):** 1 ประโยค แนะนำ Minimum Viable Solution ถ้ามี
 - **Escalation (บรรทัดสุดท้าย):** _เมื่อตอบคำถามครบและตกผลึกแล้ว → .plan_
-
-### Layer 2 — [for AI] Technical
-
-```
-Risk Vectors: [primary technical, engine, product, & security risks identified]
-Lenses Probed: [e.g. AppSec, KataGo Bridge, Go Rule Edge Cases]
-Boundary Gaps: [missing constraints, board sizes, or types]
-Failure Modes: [unhandled exceptions, engine crash, or fallback paths]
-Scope Target: Sub-task of Milestone X / Standalone
-```

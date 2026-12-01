@@ -1,36 +1,43 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
+  BookOpen,
   Eye,
   EyeOff,
+  Grid,
   History,
   Layers,
+  MoreVertical,
   PanelRightClose,
   PanelRightOpen,
   PlusCircle,
+  Swords,
 } from 'lucide-react';
 import { EngineStatusBadge } from './EngineStatusBadge';
 
 interface AppHeaderProps {
+  activeRoute?: '/' | '/pro-games';
   showCoordinates: boolean;
-  zenMode: boolean;
-  isSidebarOpen: boolean;
-  isMobileSidebarOpen: boolean;
+  zenMode?: boolean;
+  isSidebarOpen?: boolean;
+  isMobileSidebarOpen?: boolean;
   isEngineMock: boolean;
-  onOpenNewGame: () => void;
-  onOpenHistory: () => void;
+  onOpenNewGame?: () => void;
+  onOpenHistory?: () => void;
   onToggleCoordinates: () => void;
-  onToggleZenMode: () => void;
-  onToggleSidebar: () => void;
-  onToggleMobileSidebar: () => void;
+  onToggleZenMode?: () => void;
+  onToggleSidebar?: () => void;
+  onToggleMobileSidebar?: () => void;
 }
 
 export function AppHeader({
+  activeRoute = '/',
   showCoordinates,
-  zenMode,
-  isSidebarOpen,
-  isMobileSidebarOpen,
+  zenMode = false,
+  isSidebarOpen = true,
+  isMobileSidebarOpen = false,
   isEngineMock,
   onOpenNewGame,
   onOpenHistory,
@@ -39,104 +46,232 @@ export function AppHeader({
   onToggleSidebar,
   onToggleMobileSidebar,
 }: AppHeaderProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+      }
+    }
+
+    if (isMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMenuOpen]);
+
   return (
-    <header className="border-b border-zinc-800/80 bg-zinc-900/60 backdrop-blur-md sticky top-0 z-30 px-4 lg:px-8 py-2 lg:py-3.5 flex shrink-0 flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-amber-600 to-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/20">
-          <Layers className="w-5 h-5 text-zinc-950 font-bold" />
+    <header className="border-b border-zinc-800 bg-zinc-900 sticky top-0 z-30 px-3 sm:px-4 lg:px-6 py-2.5 flex flex-wrap sm:flex-nowrap shrink-0 items-center justify-between gap-2 sm:gap-4">
+      {/* Left: Branding & KataGo Status */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center text-zinc-950 font-bold shrink-0">
+          <Layers className="w-4 h-4 text-zinc-950 stroke-[2.5]" />
         </div>
-        <div>
+        <div className="flex flex-col gap-0.5 min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-black tracking-tight bg-linear-to-r from-zinc-100 via-zinc-200 to-amber-400 bg-clip-text text-transparent">
+            <h1 className="text-base font-bold text-zinc-100 tracking-tight leading-none">
               GoMaster
             </h1>
             <span
               data-testid="logo-target-badge"
-              className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20"
+              className="hidden sm:inline-flex text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-zinc-800 text-amber-400 border border-zinc-700"
             >
               1 Dan Target
             </span>
           </div>
-          <p className="text-[11px] text-zinc-400 font-normal leading-tight hidden sm:block">
-            ก้าวสู่ 1 ดั้ง ด้วยพลัง KataGo + AI Sensei
-          </p>
+          <EngineStatusBadge isMock={isEngineMock} variant="under-logo" />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 lg:gap-2.5 text-sm">
-        <button
-          onClick={onOpenNewGame}
-          data-testid="btn-new-game"
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-linear-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold shadow-md shadow-amber-500/20 active:scale-95 transition-all text-sm"
-          title="เริ่มเกมใหม่และปรับตั้งค่า"
-        >
-          <PlusCircle className="w-4 h-4 fill-current text-zinc-950" />
-          <span>เริ่มเกมใหม่</span>
-        </button>
-
-        <button
-          onClick={onOpenHistory}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 border border-zinc-700/70 font-semibold transition-all shadow-sm active:scale-95 text-sm"
-          title="เปิดประวัติการแข่งขันและดาวน์โหลด SGF"
-        >
-          <History className="w-3.5 h-3.5" />
-          <span>ประวัติแข่ง & SGF</span>
-        </button>
-
-        <button
-          onClick={onToggleCoordinates}
-          className={`hidden sm:flex px-3 py-1.5 rounded-lg border text-sm font-medium transition-all ${
-            showCoordinates
-              ? 'bg-zinc-800 text-zinc-200 border-zinc-700'
-              : 'bg-zinc-900 text-zinc-500 border-zinc-800'
+      {/* Center Navigation: Play vs Pro Games */}
+      <nav
+        aria-label="โหมดหลัก"
+        className="flex items-center gap-1 p-0.5 rounded-lg bg-zinc-950 border border-zinc-800 shrink-0 order-3 sm:order-2 w-full sm:w-auto justify-center"
+      >
+        <Link
+          href="/"
+          data-testid="nav-link-play"
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+            activeRoute === '/'
+              ? 'bg-zinc-800 text-amber-400 border border-zinc-700'
+              : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
           }`}
         >
-          พิกัด: {showCoordinates ? 'เปิด' : 'ปิด'}
-        </button>
-
-        <button
-          onClick={onToggleZenMode}
-          data-testid="btn-toggle-zen"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-semibold transition-all shadow-sm active:scale-95 text-sm ${
-            zenMode
-              ? 'bg-purple-950/60 border-purple-500/50 text-purple-300'
-              : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border-zinc-700/70'
+          <Swords className="w-3.5 h-3.5 shrink-0" />
+          <span>เล่นกับ AI</span>
+        </Link>
+        <Link
+          href="/pro-games"
+          data-testid="nav-link-pro-games"
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+            activeRoute === '/pro-games'
+              ? 'bg-zinc-800 text-amber-400 border border-zinc-700'
+              : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
           }`}
-          title={zenMode ? 'ปิดโหมดเล่นเอง (เปิดคำแนะนำ Sensei)' : 'เปิดโหมดเล่นเอง (ซ่อนคำใบ้และคะแนน)'}
         >
-          {zenMode
-            ? <EyeOff className="w-3.5 h-3.5 text-purple-400" />
-            : <Eye className="w-3.5 h-3.5 text-zinc-400" />}
-          <span className="hidden md:inline">{zenMode ? 'โหมดเล่นเอง' : 'โหมดปกติ'}</span>
-        </button>
+          <BookOpen className="w-3.5 h-3.5 shrink-0" />
+          <span>คลังเกมโปร</span>
+        </Link>
+      </nav>
 
-        <button
-          onClick={onToggleSidebar}
-          data-testid="btn-toggle-sidebar"
-          className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-semibold transition-all shadow-sm active:scale-95 text-sm ${
-            isSidebarOpen
-              ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700/70'
-              : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-          }`}
-          title={isSidebarOpen ? 'พับเก็บแถบคำแนะนำ' : 'แสดงแถบคำแนะนำ'}
-        >
-          {isSidebarOpen
-            ? <PanelRightClose className="w-4 h-4 text-zinc-400" />
-            : <PanelRightOpen className="w-4 h-4 text-amber-400" />}
-          <span className="hidden md:inline">{isSidebarOpen ? 'ซ่อนแถบข้าง' : 'แสดงแถบข้าง'}</span>
-        </button>
+      {/* Right Controls: [เริ่มเกมใหม่] [จุด 3 จุด] [ซ่อนแถบข้าง] */}
+      <div className="flex items-center gap-1.5 sm:gap-2 text-sm ml-auto order-2 sm:order-3">
+        {/* เริ่มเกมใหม่ */}
+        {onOpenNewGame && (
+          <button
+            onClick={onOpenNewGame}
+            data-testid="btn-new-game"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs transition-colors active:scale-95 shrink-0"
+            title="เริ่มเกมใหม่และปรับตั้งค่า"
+          >
+            <PlusCircle className="w-3.5 h-3.5 fill-current text-zinc-950" />
+            <span>เริ่มเกมใหม่</span>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={onToggleMobileSidebar}
-          aria-expanded={isMobileSidebarOpen}
-          aria-controls="game-analysis"
-          className="rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-1.5 lg:hidden"
-        >
-          {isMobileSidebarOpen ? 'กลับกระดาน' : 'วิเคราะห์'}
-        </button>
+        {/* เมนูจุด 3 จุด (โหมดปกติ/พิกัด/ประวัติแข่ง) */}
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            data-testid="btn-header-menu"
+            aria-expanded={isMenuOpen}
+            aria-label="เมนูเพิ่มเติม"
+            className={`p-1.5 rounded-lg border text-xs transition-colors active:scale-95 ${
+              isMenuOpen
+                ? 'bg-zinc-700 border-zinc-600 text-zinc-100'
+                : 'bg-zinc-800 border-zinc-700/70 hover:bg-zinc-750 text-zinc-300'
+            }`}
+            title="เมนูเพิ่มเติม"
+          >
+            <MoreVertical className="w-4 h-4" />
+          </button>
 
-        <EngineStatusBadge isMock={isEngineMock} />
+          {isMenuOpen && (
+            <div
+              data-testid="header-menu-dropdown"
+              className="absolute right-0 mt-1.5 w-56 rounded-xl border border-zinc-800 bg-zinc-900 py-1.5 shadow-lg z-50 text-xs text-zinc-200 animate-in fade-in zoom-in-95 duration-100"
+            >
+              {/* ประวัติการแข่ง & SGF */}
+              {onOpenHistory && (
+                <button
+                  type="button"
+                  data-testid="menu-item-history"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onOpenHistory();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-zinc-800 transition-colors text-amber-400"
+                >
+                  <History className="w-4 h-4 shrink-0 text-amber-400" />
+                  <span className="font-medium text-zinc-200">ประวัติแข่ง & SGF</span>
+                </button>
+              )}
+
+              {/* พิกัดกระดาน */}
+              <button
+                type="button"
+                data-testid="menu-item-coordinates"
+                onClick={() => {
+                  onToggleCoordinates();
+                }}
+                className="w-full flex items-center justify-between px-3.5 py-2 text-left hover:bg-zinc-800 transition-colors"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Grid className="w-4 h-4 shrink-0 text-zinc-400" />
+                  <span className="font-medium">พิกัดกระดาน</span>
+                </div>
+                <span
+                  className={`text-[11px] px-1.5 py-0.5 rounded font-mono ${
+                    showCoordinates
+                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                      : 'bg-zinc-800 text-zinc-500'
+                  }`}
+                >
+                  {showCoordinates ? 'เปิด' : 'ปิด'}
+                </span>
+              </button>
+
+              {/* โหมดปกติ / โหมดเล่นเอง */}
+              {onToggleZenMode && (
+                <button
+                  type="button"
+                  data-testid="menu-item-zen"
+                  onClick={() => {
+                    onToggleZenMode();
+                  }}
+                  className="w-full flex items-center justify-between px-3.5 py-2 text-left hover:bg-zinc-800 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    {zenMode ? (
+                      <EyeOff className="w-4 h-4 shrink-0 text-purple-400" />
+                    ) : (
+                      <Eye className="w-4 h-4 shrink-0 text-zinc-400" />
+                    )}
+                    <span className="font-medium">
+                      {zenMode ? 'โหมดเล่นเอง (Zen)' : 'โหมดปกติ'}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[11px] px-1.5 py-0.5 rounded ${
+                      zenMode
+                        ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
+                        : 'bg-zinc-800 text-zinc-400'
+                    }`}
+                  >
+                    {zenMode ? 'เปิด' : 'ปิด'}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* ปุ่มซ่อนแถบข้าง (Icon-only ชิดขวา) */}
+        {onToggleSidebar && (
+          <button
+            onClick={onToggleSidebar}
+            data-testid="btn-toggle-sidebar"
+            className={`hidden lg:flex items-center justify-center p-1.5 rounded-lg border transition-colors active:scale-95 ${
+              isSidebarOpen
+                ? 'bg-zinc-800 border-zinc-700/70 hover:bg-zinc-700 text-zinc-300'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+            }`}
+            title={isSidebarOpen ? 'ซ่อนแถบข้าง' : 'แสดงแถบข้าง'}
+            aria-label={isSidebarOpen ? 'ซ่อนแถบข้าง' : 'แสดงแถบข้าง'}
+          >
+            {isSidebarOpen ? (
+              <PanelRightClose className="w-4 h-4" />
+            ) : (
+              <PanelRightOpen className="w-4 h-4" />
+            )}
+          </button>
+        )}
+
+        {/* ปุ่มวิเคราะห์สำหรับมือถือ */}
+        {onToggleMobileSidebar && (
+          <button
+            type="button"
+            onClick={onToggleMobileSidebar}
+            aria-expanded={isMobileSidebarOpen}
+            aria-controls="game-analysis"
+            className="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs text-zinc-300 lg:hidden"
+          >
+            {isMobileSidebarOpen ? 'กลับกระดาน' : 'วิเคราะห์'}
+          </button>
+        )}
       </div>
     </header>
   );
