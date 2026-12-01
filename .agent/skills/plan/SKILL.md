@@ -47,7 +47,7 @@ invocation_type: user-invoked
 
 ## PRE-EMISSION SELF-AUDIT GATE (Verify before saving plan)
 
-Before finalizing `docs/current_plan.md`, verify all 5 criteria:
+Before finalizing `docs/current_plan.md`, run `node scripts/plan-check.mjs` and verify all 5 criteria:
 1. **Completeness:** Every decision/constraint agreed during preceding `.consult`/`.grill` is explicitly captured.
 2. **Deterministic Verification:** Every step has a clear `-> Verify: [CLI check]` condition (e.g. `npx tsc --noEmit && npm test`).
 3. **Strict Step Limit:** Max 7 steps, strictly sequential.

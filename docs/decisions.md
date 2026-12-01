@@ -83,5 +83,12 @@
   3. Surface `pro-game-moves-badge` on `ProGameSelectorPanel` with `min-w-0` / `shrink-0` overflow guards.
 - **Consequences:** Players can study complete historical games from Move #0 to conclusion with zero automatic KataGo calls and 100% passing tests (273/273).
 
+### ADR 013: Workflow v4.2 (Merged `.debug`, Split `.done docs` / `.done push`), Token-Saving Scripts & Hooks
+- **Context:** Managing separate `.debug` vs `.dev` commands added friction, running full Vitest suites on every small edit wasted tokens/time, and manual SKILL SYNC / plan syntax checks were error-prone.
+- **Decision:**
+  1. Streamline the command gate to `grill > consult > plan > dev > audit > done`, merging root-cause debugging into `.dev` (`coding/SKILL.md`) and splitting `.done` into `.done docs` and `.done push` (`handoff/SKILL.md`).
+  2. Add token-saving CLI scripts: `scripts/verify.sh` (`--changed` diff-aware & `--scope` Vitest runner), `scripts/plan-check.mjs`, `scripts/skill-sync-check.sh`, and `scripts/context-brief.sh` (plain + `--hook` JSON).
+  3. Wire `.agent/hooks.json` (`SessionStart` calling `context-brief.sh --hook`) and `.git/hooks/pre-commit` via `scripts/install-hooks.sh` (`tsc --noEmit` + `skill-sync-check.sh`).
+- **Consequences:** Faster scoped verification, automated plan/sync gates, lower token overhead per session, and clean docs-before-push handoff.
 
 

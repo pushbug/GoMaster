@@ -1,0 +1,11 @@
+{
+  "context-brief": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./scripts/context-brief.sh --hook",
+        "timeout": 10
+      }
+    ]
+  }
+}

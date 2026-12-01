@@ -4,15 +4,24 @@ description: Trigger when the user runs the .dev command. Enforces minimal, surg
 invocation_type: user-invoked
 ---
 
-# SKILL: Coding & Self-Healing Loop (v4.0 - GoMaster Web)
+# SKILL: Coding & Root-Cause Debugging (v4.2 - GoMaster Web)
 
-> Trigger: .dev [Task] | Boundary: Code Gen & Exec.
+> Trigger: `.dev [Task or Bug]` | Boundary: Feature Build, Bug Fix & Verification.
 
 ## STANCE
 
 - Minimal but never fragile. Correct > fast > short.
 - Match existing patterns 1:1. No clever tricks.
 - Never remove rule validation/guards/cleanup (see `docs/core/go-rules.md` + `docs/core/compliance.md`).
+
+## BUG-FIX / ROOT-CAUSE PROTOCOL (Merged from `.debug`)
+
+- **No fix before root cause is confirmed (`[ยืนยันแล้ว]`):** Trace `User Click / Request -> State / Rule Engine -> Render / API` first. Hypothesis only -> stop and verify before editing.
+- **REPEAT-BUG GUARD:** Same symptom after prior fix -> STOP. `grep` every occurrence of the symbol repo-wide (duplicate state/helper, not the same line).
+- **Domain Checklists:**
+  - Go Rule bugs: verify liberties BFS/flood-fill, suicide detection, Ko hash.
+  - KataGo bugs: verify stdin JSON stringification, child exit status, buffer truncation.
+  - Gemini API bugs: verify rate limit, server-side key isolation, payload size.
 
 ## INTENT
 
@@ -43,9 +52,9 @@ invocation_type: user-invoked
 
 - Read target file before writing. 300-line threshold = ask before split.
 - Multi-step: one step → verify → proceed.
-- **Testing:** Run `npx tsc --noEmit` + `npm test` for touched modules.
+- **Testing:** Run `bash scripts/verify.sh --changed` (or `bash scripts/verify.sh --scope <area>`) for touched modules.
 - **Visual changes:** state explicitly what to eye-check on desktop/mobile browsers. Never claim visual fix works from static analysis alone.
-- **Self-heal:** 1 auto `.debug` loop. Failure persists -> STOP & ASK.
+- **Self-heal:** Run 1 root-cause trace + fix attempt on failure. Failure persists -> STOP & ASK.
 - **No session wrap-up.** No git push/PR/summary during `.dev`.
 
 ## PROGRESS TRACKING

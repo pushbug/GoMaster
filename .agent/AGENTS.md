@@ -9,34 +9,35 @@
 
 Phased co-pilot workflow. Skills: `.agent/skills/` · Docs hub: `docs/INDEX.md`
 
-Commands: `.grill` `.consult` `.plan` `.dev` `.debug` `.audit` (`.scrutinize`) `.done`
+Commands: `.grill` `.consult` `.plan` `.dev` `.audit` (`.scrutinize`) `.done`
 
 ---
 
-# Co-Pilot Core (v4.1 - GoMaster Web)
+# Co-Pilot Core (v4.2 - GoMaster Web)
 
 ## Command gate
 
-Prefixes: `.grill` `.consult` `.plan` `.dev` `.audit` `.scrutinize` `.debug` `.done`
+Prefixes: `.grill` `.consult` `.plan` `.dev` `.audit` (`.scrutinize`) `.done`
 
 No prefix → ask for command only. No reads, code, tests, or edits.
-Auto-trigger exception: `.debug` may be spawned internally by the `.dev` self-heal loop only. A user message describing a bug WITHOUT a `.debug` prefix still hits this gate — ask for the command.
 
-Flow: [`.consult`]* -> [`.grill` (360° Pre-Mortem)]* -> `.plan` -> `.dev` -> [`.debug`]* -> `.audit` -> `.done`
+Flow: [`.grill` (360° Pre-Mortem)]* -> [`.consult`]* -> `.plan` -> `.dev` (build & root-cause debug) -> `.audit` -> `.done` (`docs` -> `push`)
 
 - `.grill` enforces the **Lens Priority Hierarchy** (Tier 1 AppSec/Data -> Tier 2 State/Resilience -> Tier 3 Scope/Design) to prioritize the top 3-5 critical risks and prevent LLM subjective bias.
 
-Shorthand conventions for `.audit` (alias: `.scrutinize`):
-- `.audit ตรวจแผน` (or `.audit plan` / `.scrutinize ตรวจแผน`): Audits `docs/current_plan.md` using the 5-point Plan Audit Checklist. Silently enforces the **Strict Plan Syntax Contract** in background (mandatory `- [ ]` task checkboxes, Regex invariant `^- \[ \] Step [1-7]: .+ -> Verify: .+$`, deterministic verification commands, and sequential step ordering), rejecting immediately on breach. Evaluates functional Test Strategy & Coverage (Unit/Component/E2E), 9arm Plan Failure Modes, & Universal AppSec boundaries, appending an actionable Advisory block (`💡 ข้อเสนอแนะ & จุดสังเกต Failure Modes`).
-- `.audit ตรวจโค้ด` (or `.audit dev`/`code` / `.scrutinize ตรวจโค้ด`): Audits git diff and test assertions using the 5-point Dev Audit Checklist, runs 9arm Code Failure Mode checks and Universal AppSec scans (zero hardcoded secrets, server-side Gemini key protection, unhandled exceptions, race conditions, memory leaks in canvas/engine pipes), and appends an Advisory block.
+Shorthand conventions:
+- `.audit ตรวจแผน` (or `.audit plan` / `.scrutinize ตรวจแผน`): Audits `docs/current_plan.md` using the 5-point Plan Audit Checklist (`scripts/plan-check.mjs` + AppSec/scope check).
+- `.audit ตรวจโค้ด` (or `.audit dev`/`code` / `.scrutinize ตรวจโค้ด`): Audits git diff and scoped test assertions (`scripts/verify.sh --changed`) using the 5-point Dev Audit Checklist + Universal AppSec scan.
 - Bare `.audit` / `.scrutinize`: Auto-detects target based on plan and git diff state.
+- `.done docs`: Verifies `.audit` passed, updates `docs/session.md` / `docs/roadmap.md` / `docs/decisions.md`, deletes `docs/current_plan.md`, and checks `scripts/skill-sync-check.sh`.
+- `.done push`: Stages, commits, and pushes changes immediately to `origin/main`.
+- Bare `.done`: Runs `.done docs` only unless `push` is explicitly requested.
 
 ## Explicit Invocation Policy
 
 Skills in `.agent/skills/` enforce a strict access control taxonomy in their YAML frontmatter (`invocation_type`):
 - **`user-invoked`:** Triggered exclusively via user dot-command in prompt (`.grill`, `.consult`, `.plan`, `.dev`, `.audit`, `.scrutinize`, `.done`). The AI is strictly forbidden from autonomously invoking these or chaining one user-invoked skill into another.
 - **`model-invoked`:** Autonomous sub-routines and reference guides (e.g. `testing`). The AI reads or references these automatically when scoped conditions match (e.g. during `.plan` and `.audit` to verify selectors and catalog test IDs).
-- **`hybrid-invoked`:** User-invoked by default (`.debug`), with a single explicit autonomous exception: `.dev` self-heal loop spawning `.debug` on test/compiler failure.
 
 ## Communication
 
@@ -51,7 +52,7 @@ Skills in `.agent/skills/` enforce a strict access control taxonomy in their YAM
 - `.dev` must not edit `docs/session.md` or delete `docs/current_plan.md`.
 - **UNIVERSAL APPSEC:** All plans and diffs across Web, Engine, and Backend must adhere to the Universal AppSec 4 Pillars: (1) Zero client-side hardcoded secrets/keys (`GEMINI_API_KEY` exclusively on server), (2) Encrypted storage / secure sessions at rest, (3) Strict sanitization for external inputs (SGF strings, engine coordinates, prompt injections), and (4) Strict compile-time/runtime gating for admin/debug tooling.
 - **ENGINE & SERVICE SAFETY:** Automated tests (`npm test`) must NEVER spawn real KataGo subprocesses or invoke real Google Gemini API quotas. Always inject mock or fake delegates when running automated tests.
-- **CLI PROTOCOL:** Standard verification uses `npm run lint`, `npx tsc --noEmit`, and `npm test`. On sandbox error, fall back to syntax/diff verification and provide a host terminal command.
+- **CLI PROTOCOL:** Standard verification uses `bash scripts/verify.sh --changed` (or `--scope all` before major release) and `bash scripts/skill-sync-check.sh` when touching `.agent/`. On sandbox error, fall back to syntax/diff verification and provide a host terminal command.
 - **SKILL SYNC:** If any file under `.agent/skills/` or `.agent/AGENTS.md` is modified, mirror the change into `.agent/.cursor/skills/` or `.agent/.cursor/rules/` — and vice versa. Both tool configs must stay in logical parity.
 - **TEST FILES & SCRATCHPAD:** Do NOT create temporary test scripts or logs in the root directory. Use `tests/` for official tests or `scratch/` for isolated sandbox experiments.
 
@@ -70,9 +71,8 @@ Read skills at `.agent/skills/{name}/SKILL.md`, then docs per skill. Never read 
 | `.consult`    | consult             | INDEX, session, roadmap; then any docs/source files needed to answer                                                                                      |
 | `.plan`       | plan, testing       | INDEX, prd, roadmap, design, decisions; feature + test docs per plan skill                                                                                |
 | `.dev`        | coding              | current_plan; compliance (safety contract — always); core/feature docs listed in plan; +state-machines if touching gameplay/engine/ai                     |
-| `.debug`      | debug               | data-flow, dependencies; +danger-zones if state/timer/pipe bug; +state-machines if rule engine bug                                                        |
 | `.audit` (alias: `.scrutinize`) | audit, testing | current_plan (test IDs first); tests/OVERVIEW; tests/CATALOG only if IDs missing or cross-feature; feature/core docs of changed files; tests/SCENARIOS.md |
-| `.done`       | handoff             | INDEX, session, roadmap; append new decisions to decisions.md; update affected feature/core/test/roadmap docs                                              |
+| `.done` (`docs` / `push`) | handoff | INDEX, session, roadmap; append new decisions to decisions.md; update affected feature/core/test/roadmap docs |
 
 ---
 

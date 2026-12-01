@@ -34,8 +34,7 @@ invocation_type: user-invoked
 ## WORKFLOW
 
 ### 0. PLAN SYNTAX & CONTRACT SCAN (MODE A)
-- Verify `docs/current_plan.md` status line: `Status: ACTIVE`.
-- Run regex validation: `^- \[ \] Step [1-7]: .+ -> Verify: .+$`.
+- Run `node scripts/plan-check.mjs` to validate `Status: ACTIVE`, step regex `^- \[ \] Step [1-7]: .+ -> Verify: .+$`, and doc paths.
 - Verify Universal AppSec (Pillars 1-4) and Go Rule integrity.
 
 ### 1. DIFF SCAN (MODE B)
@@ -55,7 +54,7 @@ invocation_type: user-invoked
 - Check Gemini Flash API rate limit and key isolation.
 
 ### 5. TEST VERIFICATION
-- Run `npx tsc --noEmit && npm test`.
+- Run `bash scripts/verify.sh --changed` (or `bash scripts/verify.sh --scope all` for cross-cutting changes).
 - Never weaken assertions to pass.
 
 ### 6. REPORT (Fixed 5-Point Checklist Schemas)

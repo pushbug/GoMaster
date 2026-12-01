@@ -4,15 +4,24 @@ description: Trigger when the user runs the .done command. Enforces session wrap
 invocation_type: user-invoked
 ---
 
-# SKILL: Task Delivery Handoff (v4.0 - GoMaster Web)
+# SKILL: Task Delivery Handoff (v4.2 - GoMaster Web)
 
-> Scope: Session closure & persistent state transfer via `docs/session.md`.
+> Triggers: `.done docs` (docs & session wrap-up) | `.done push` (commit & push immediately to `origin/main`) | bare `.done` (runs `.done docs`).
 
-## Workflow
+## Mode A: `.done docs` (Documentation & State Transfer)
 
-1. Read `docs/INDEX.md`, `docs/session.md`, and `docs/current_plan.md`. Verify all tasks in `current_plan.md` are checked `[x]`.
-2. Overwrite `docs/session.md` entirely with schema below.
-3. Git sync: follow branch logic.
+1. Read `docs/INDEX.md`, `docs/session.md`, and `docs/current_plan.md` (if present). Verify all tasks in `current_plan.md` are checked `[x]`.
+2. Overwrite `docs/session.md` entirely with schema below (English, workspace-relative paths).
+3. Delete `docs/current_plan.md` (State Cache Eviction).
+4. Run `bash scripts/skill-sync-check.sh` if any `.agent/` file changed.
+5. Stop and inform the user that docs are ready and they can run `.done push`.
+
+## Mode B: `.done push` (Auto-Commit & Immediate Push)
+
+1. Check `git status --short`. If nothing to commit, report clean working tree and stop.
+2. Warn (do not block unless `docs/current_plan.md` still has unchecked `[ ]` items) if `.done docs` hasn't closed an active plan.
+3. Run `git add -A && git commit -m "<concise-english-summary>" && git push origin main` immediately without asking for confirmation.
+4. Report commit hash and push result concisely in Thai.
 
 ## Guard
 
