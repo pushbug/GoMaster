@@ -7,7 +7,6 @@ import { EvaluationBar } from '@/components/go/EvaluationBar';
 import { GoBoard } from '@/components/go/GoBoard';
 import { GoControls } from '@/components/go/GoControls';
 import { GameWorkspace } from '@/components/go/GameWorkspace';
-import { MatchHistoryModal } from '@/components/go/MatchHistoryModal';
 import { getHandicapPoints, NewGameConfig, NewGameModal } from '@/components/go/NewGameModal';
 import { VictoryModal } from '@/components/go/VictoryModal';
 import { pointToString } from '@/lib/go/board';
@@ -21,7 +20,6 @@ export default function HomePage() {
   const [showCoordinates, setShowCoordinates] = useState<boolean>(true);
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>('none');
   const [activeRightTab, setActiveRightTab] = useState<AnalysisTab>('coach');
-  const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const [isNewGameOpen, setIsNewGameOpen] = useState<boolean>(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
@@ -168,13 +166,14 @@ export default function HomePage() {
     <main className="h-dvh flex flex-col overflow-hidden bg-zinc-950 text-zinc-100">
       <AppHeader
         showCoordinates={showCoordinates}
+        soundEnabled={soundEnabled}
         zenMode={zenMode}
         isSidebarOpen={isSidebarOpen}
         isMobileSidebarOpen={isMobileSidebarOpen}
         isEngineMock={analysis ? analysis.isMock : isEngineMock}
         onOpenNewGame={() => setIsNewGameOpen(true)}
-        onOpenHistory={() => setIsHistoryOpen(true)}
         onToggleCoordinates={() => setShowCoordinates(value => !value)}
+        onToggleSound={() => setSoundEnabled(value => !value)}
         onToggleZenMode={() => setZenMode(value => !value)}
         onToggleSidebar={() => setIsSidebarOpen(value => !value)}
         onToggleMobileSidebar={() => setIsMobileSidebarOpen(value => !value)}
@@ -305,12 +304,6 @@ export default function HomePage() {
         onClose={() => setIsNewGameOpen(false)}
         onStartGame={handleStartNewGame}
         currentConfig={currentConfig}
-      />
-
-      {/* Match History Modal (Contains SGF Download for each match) */}
-      <MatchHistoryModal
-        isOpen={isHistoryOpen}
-        onClose={() => setIsHistoryOpen(false)}
       />
 
       {/* Post-Match Victory & Dragon Autopsy Modal */}

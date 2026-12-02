@@ -125,15 +125,16 @@ describe('Match History Storage & Move Quality (HIST-QUAL-01, HIST-ACC-01, HIST-
       expect(history[1].id).toBe('old');
     });
 
-    it('enforces FIFO cap of 50 matches', () => {
-      for (let i = 0; i < 55; i++) {
+    it('enforces FIFO cap of 100 matches', () => {
+      for (let i = 0; i < 105; i++) {
         saveMatchRecord(makeRecord({ id: `match_${i}` }));
       }
 
       const history = getMatchHistory();
-      expect(history).toHaveLength(50);
-      // Most recent should be match_54
-      expect(history[0].id).toBe('match_54');
+      expect(history).toHaveLength(100);
+      // Most recent should be match_104
+      expect(history[0].id).toBe('match_104');
+      expect(history[99].id).toBe('match_5');
     });
 
     it('clearMatchHistory removes all records', () => {

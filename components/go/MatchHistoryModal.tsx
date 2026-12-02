@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { clearMatchHistory, getMatchHistory, MatchRecord } from '@/lib/storage/match-history';
-import { Award, Calendar, Download, Trash2, Trophy, X } from 'lucide-react';
+import { downloadMatchSgf } from '@/lib/storage/match-calendar';
+import { Award, Calendar, CalendarDays, Download, Trash2, Trophy, X } from 'lucide-react';
 
 interface MatchHistoryModalProps {
   isOpen: boolean;
@@ -24,13 +26,7 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
   if (!isOpen) return null;
 
   const handleDownloadSgf = (match: MatchRecord) => {
-    const blob = new Blob([match.sgf], { type: 'application/x-go-sgf' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `gomaster_vs_ai_${match.botRank}_${match.date.slice(0, 10)}.sgf`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadMatchSgf(match);
   };
 
   const handleClear = () => {
@@ -60,6 +56,14 @@ export const MatchHistoryModal: React.FC<MatchHistoryModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/history"
+              data-testid="btn-open-history-calendar"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-colors"
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">ดูแบบปฏิทิน</span>
+            </Link>
             {history.length > 0 && (
               <button
                 onClick={handleClear}

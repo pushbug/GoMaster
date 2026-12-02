@@ -80,7 +80,7 @@
 | `UI-PV-PREVIEW-01` | Sequential PV ghost stones with numbered badges and interactive card preview toggle | `tests/go/board-renderer.test.ts` | Tier 2 |
 | `HIST-QUAL-01` | Move quality classification boundary tests (Best/Good/Inaccuracy/Mistake/Blunder) | `tests/storage/match-history.test.ts` | Tier 1 |
 | `HIST-ACC-01` | Accuracy exponential dampening formula with zero, negative, and catastrophic loss inputs | `tests/storage/match-history.test.ts` | Tier 1 |
-| `HIST-STORE-02` | localStorage FIFO persistence, 50-game cap, invalid JSON recovery, and quota overflow | `tests/storage/match-history.test.ts` | Tier 2 |
+| `HIST-STORE-02` | localStorage FIFO persistence, 100-game cap, invalid JSON recovery, and quota overflow | `tests/storage/match-history.test.ts` | Tier 2 |
 | `API-COACH-01` | Coach explain API route payload validation, sanitization, and input truncation | `tests/api/coach-explain.test.ts` | Tier 2 |
 | `API-COACH-02` | Coach explain API error handling: invalid JSON, null body, and Gemini timeout fallback | `tests/api/coach-explain.test.ts` | Tier 2 |
 | `UI-HIST-PANEL-01` | MoveHistoryPanel 2-column layout, Black/White headers, PASS display, and data-testid selectors | `tests/components/move-history-panel.test.ts` | Tier 2 |
@@ -113,5 +113,8 @@
 | `PRO-DATA-02` | Complete historical full-game Pro/AI kifu records (including 200+ move classics across categories) replay cleanly with captures, Ko, and key-move Thai comments | `tests/pro-games/catalog.test.ts` | Tier 1 |
 | `PRO-UI-02` | ProGamesWorkspace initializes full 0..N replay snapshots on mount and ProGameSelectorPanel displays move-count badge | `tests/components/pro-games.test.ts` | Tier 2 |
 | `PRO-CAT-01` | Expanded 50-game Pro/AI catalog and category dropdown (all, alphago, alphago-2017, shusaku, classic, modern) | `tests/components/pro-games.test.ts` | Tier 2 |
+| `HIST-CAP-01` | Match history storage cap increased to 100 games (MAX_SAVED_MATCHES = 100) with FIFO eviction | `tests/storage/match-calendar.test.ts` | Tier 1 |
+| `HIST-CAL-01` | Local-timezone YYYY-MM-DD calendar grouping, monthly winrate, maxWinStreak, and day color tiers | `tests/storage/match-calendar.test.ts` | Tier 1 |
+| `HIST-UI-01` | Dedicated /history calendar workspace, summary card, pro-style list, SGF download, Back link, and review board | `tests/components/history.test.ts` | Tier 2 |
 
 

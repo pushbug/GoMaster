@@ -171,20 +171,17 @@ export function AppHeader({
               className="absolute right-0 mt-1.5 w-56 rounded-xl border border-zinc-800 bg-zinc-900 py-1.5 shadow-lg z-50 text-xs text-zinc-200 animate-in fade-in zoom-in-95 duration-100"
             >
               {/* ประวัติการแข่ง & SGF */}
-              {onOpenHistory && (
-                <button
-                  type="button"
-                  data-testid="menu-item-history"
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    onOpenHistory();
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-zinc-800 transition-colors text-amber-400"
-                >
-                  <History className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span className="font-medium text-zinc-200">ประวัติแข่ง & SGF</span>
-                </button>
-              )}
+              <Link
+                href="/history"
+                data-testid="menu-item-history"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-zinc-800 transition-colors text-amber-400"
+              >
+                <History className="w-4 h-4 shrink-0 text-amber-400" />
+                <span className="font-medium text-zinc-200">ประวัติแข่ง & SGF</span>
+              </Link>
 
               {/* พิกัดกระดาน */}
               <button

@@ -27,7 +27,7 @@ export interface MatchRecord {
 }
 
 const STORAGE_KEY = 'gomaster_match_history';
-const MAX_SAVED_MATCHES = 50;
+export const MAX_SAVED_MATCHES = 100;
 
 /**
  * Classifies a move based on points lost compared to KataGo's best recommendation
@@ -55,7 +55,7 @@ export function calculateAccuracy(playerLosses: number[]): number {
 }
 
 /**
- * Saves a completed match record into localStorage with FIFO 50-game cap
+ * Saves a completed match record into localStorage with FIFO 100-game cap
  */
 export function saveMatchRecord(record: MatchRecord): void {
   if (typeof window === 'undefined') return;
